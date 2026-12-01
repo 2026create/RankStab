@@ -1,0 +1,268 @@
+{
+  "relations": [
+    {
+      "id": "M1",
+      "name": "全体分数 +0.5",
+      "pass": true,
+      "pairs": [
+        {
+          "a": "ppocr-v6",
+          "b": "cnocr",
+          "gap": 0.061626,
+          "margin": 0.043909,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "cnocr",
+          "b": "easyocr",
+          "gap": 0.102019,
+          "margin": 0.076297,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "easyocr",
+          "b": "windows_ocr",
+          "gap": 0.330731,
+          "margin": 0.189052,
+          "flips": 2,
+          "ci_overlap": false,
+          "label": "FRAGILE"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "全体分数 ×0.5",
+      "pass": true,
+      "pairs": [
+        {
+          "a": "ppocr-v6",
+          "b": "cnocr",
+          "gap": 0.030813,
+          "margin": 0.043909,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "cnocr",
+          "b": "easyocr",
+          "gap": 0.051009,
+          "margin": 0.076297,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "easyocr",
+          "b": "windows_ocr",
+          "gap": 0.165365,
+          "margin": 0.189052,
+          "flips": 2,
+          "ci_overlap": false,
+          "label": "FRAGILE"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "全体分数 ×2.0",
+      "pass": true,
+      "pairs": [
+        {
+          "a": "ppocr-v6",
+          "b": "cnocr",
+          "gap": 0.123252,
+          "margin": 0.043909,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "cnocr",
+          "b": "easyocr",
+          "gap": 0.204038,
+          "margin": 0.076297,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "easyocr",
+          "b": "windows_ocr",
+          "gap": 0.661462,
+          "margin": 0.189052,
+          "flips": 2,
+          "ci_overlap": false,
+          "label": "FRAGILE"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "删掉末位 windows_ocr",
+      "pass": true,
+      "pairs": [
+        {
+          "a": "ppocr-v6",
+          "b": "cnocr",
+          "gap": 0.061626,
+          "margin": 0.043909,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "cnocr",
+          "b": "easyocr",
+          "gap": 0.102019,
+          "margin": 0.076297,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "加噪稳定性（统计）",
+      "pass": true,
+      "noise": [
+        {
+          "eps": 0.005,
+          "trials": 200,
+          "label_changes": 0,
+          "per_pair": {
+            "ppocr-v6/cnocr": 0,
+            "cnocr/easyocr": 0,
+            "easyocr/windows_ocr": 0
+          }
+        },
+        {
+          "eps": 0.01,
+          "trials": 200,
+          "label_changes": 0,
+          "per_pair": {
+            "ppocr-v6/cnocr": 0,
+            "cnocr/easyocr": 0,
+            "easyocr/windows_ocr": 0
+          }
+        },
+        {
+          "eps": 0.02,
+          "trials": 200,
+          "label_changes": 0,
+          "per_pair": {
+            "ppocr-v6/cnocr": 0,
+            "cnocr/easyocr": 0,
+            "easyocr/windows_ocr": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "复制拼接（语料 CER 不变）",
+      "pass": true
+    },
+    {
+      "id": "M6",
+      "name": "模型输入顺序打乱",
+      "pass": true,
+      "pairs": [
+        {
+          "a": "ppocr-v6",
+          "b": "cnocr",
+          "gap": 0.061626,
+          "margin": 0.043909,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "cnocr",
+          "b": "easyocr",
+          "gap": 0.102019,
+          "margin": 0.076297,
+          "flips": 0,
+          "ci_overlap": true,
+          "label": "TIE"
+        },
+        {
+          "a": "easyocr",
+          "b": "windows_ocr",
+          "gap": 0.330731,
+          "margin": 0.189052,
+          "flips": 2,
+          "ci_overlap": false,
+          "label": "FRAGILE"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "a": "ppocr-v6",
+      "b": "cnocr",
+      "gap": 0.061626,
+      "margin": 0.043909,
+      "flips": 0,
+      "ci_overlap": true,
+      "label": "TIE"
+    },
+    {
+      "a": "cnocr",
+      "b": "easyocr",
+      "gap": 0.102019,
+      "margin": 0.076297,
+      "flips": 0,
+      "ci_overlap": true,
+      "label": "TIE"
+    },
+    {
+      "a": "easyocr",
+      "b": "windows_ocr",
+      "gap": 0.330731,
+      "margin": 0.189052,
+      "flips": 2,
+      "ci_overlap": false,
+      "label": "FRAGILE"
+    }
+  ],
+  "noise": [
+    {
+      "eps": 0.005,
+      "trials": 200,
+      "label_changes": 0,
+      "per_pair": {
+        "ppocr-v6/cnocr": 0,
+        "cnocr/easyocr": 0,
+        "easyocr/windows_ocr": 0
+      }
+    },
+    {
+      "eps": 0.01,
+      "trials": 200,
+      "label_changes": 0,
+      "per_pair": {
+        "ppocr-v6/cnocr": 0,
+        "cnocr/easyocr": 0,
+        "easyocr/windows_ocr": 0
+      }
+    },
+    {
+      "eps": 0.02,
+      "trials": 200,
+      "label_changes": 0,
+      "per_pair": {
+        "ppocr-v6/cnocr": 0,
+        "cnocr/easyocr": 0,
+        "easyocr/windows_ocr": 0
+      }
+    }
+  ]
+}

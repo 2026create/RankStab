@@ -92,15 +92,15 @@ textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
   <h1>RankStab · 榜单名次可信度检测</h1>
   <p>教育科研场景 · 在采信一个 AI 模型榜单之前，先检测「这个名次站不站得住」</p>
   <div class="chips">
-    <span class="chip">六套配置输出（4 套本地 + 2 套公开保存）</span>
+    <span class="chip">四套本地配置 · 评分前先审计输入</span>
     <span class="chip">35 个榜单模型名次间距分析</span>
-    <span class="chip">当前实验 · 200 页公开文档 × 6 套配置 × 18 组协议</span>
+    <span class="chip">当前主判定 · 200 页公开文档 × 4 套配置 × 18 组协议</span>
     <span class="chip">纯 CPU · 一键复现</span>
   </div>
 </div></header>
 <nav><div class="wrap" id="nav"></div></nav>
 <main>
-<div class="card"><h2>当前国赛实验 · 2026-11-22</h2><p>OmniDocBench 200 页中文文档，六套配置：PP-OCR v6、CnOCR、EasyOCR、Windows OCR 四套本地输出，Docling、Tensorlake 两套公开保存输出。3 种切分 × P0–P5 共 <b>18 组</b>，参考组 whole/P0，bootstrap 2000 次按 167 个文档/页面单元重采样。参考组五个相邻名次对：<b>STABLE 0 对、FRAGILE 2 对、TIE 3 对</b>；其中 2 对出现相对参考组逆序，合计 8 个「模型对 × 协议组」。结论限于本次样本与协议。</p><p class="note">本页面其余页签展示历史的 108 条合成探针与 22 条截图（行级层 6 组口径），与 200 页主实验分层展示、不混算。完整 50 页历史回归集另行保存。</p></div>
+<div class="card"><h2>当前国赛主判定 · 2026-11-27 输入审计修订</h2><p>OmniDocBench 200 页中文文档，四套本地配置：PP-OCR v6、CnOCR、EasyOCR、Windows OCR。3 种切分 × P0–P5 共 <b>18 组</b>，参考组 whole/P0，bootstrap 2000 次按 167 个文档/页面单元重采样。参考组三个相邻名次对：<b>STABLE 0 对、FRAGILE 1 对、TIE 2 对</b>；唯一逆序来自 EasyOCR / Windows OCR 的 P5 换位，合计 2 个「模型对 × 协议组」。结论限于本次样本与协议。</p><div class="warn"><b>两套公开输出已移出主判定。</b>输入审计发现：Docling 在 142 页简中上 0 页可用（6 页空、136 页非空但零汉字）；Tensorlake 总输出约为真值的 2.66 倍，70 页超过真值两倍。旧六配置的 2 对逆序、8 条记录全部涉及 Docling，因此只保留为历史对照。</div><p class="note">本页面其余页签展示历史的 108 条合成探针与 22 条截图（行级层 6 组口径），与 200 页主判定分层展示、不混算。完整 50 页历史回归集另行保存。</p></div>
 <section id="s-demo" class="on">
  <div class="card">
  <h2>🧪 在线检测：粘贴两段文字，亲眼看协议怎么改变分数</h2>
@@ -129,28 +129,22 @@ textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 </main>
 <footer>RankStab · 锐思队 · 教育科研场景 ｜ <a href="https://github.com/2026create/RankStab" target="_blank">GitHub 开源仓库</a> ｜ Apache-2.0 ｜ 对同一批模型输出重算评分（完整协议空间 3 切分 × 6 档 = 18 组，历史行级层结果 6 组），检验名次是否站得住</footer>
 <script>
-/* 200 页 / 六套配置 / 18 组主实验（参考组 whole/P0，bootstrap 2000，cluster 167 单元） */
+/* 200 页 / 四套本地配置 / 18 组主判定（参考组 whole/P0，bootstrap 2000，cluster 167 单元） */
 const MAIN={ref:'whole / P0',pairs:[
   {rank:1,a:"ppocr-v6",b:"cnocr",ca:0.403242,cb:0.464868,gap:0.061626,span:1.403484,margin:0.043909,flip:0,ci:1,v:"TIE"},
   {rank:2,a:"cnocr",b:"easyocr",ca:0.464868,cb:0.566887,gap:0.102019,span:1.337123,margin:0.076297,flip:0,ci:1,v:"TIE"},
-  {rank:3,a:"easyocr",b:"docling_public",ca:0.566887,cb:0.768582,gap:0.201695,span:0.837310,margin:0.240884,flip:6,ci:0,v:"FRAGILE"},
-  {rank:4,a:"docling_public",b:"windows_ocr",ca:0.768582,cb:0.897618,gap:0.129036,span:1.297292,margin:0.099466,flip:2,ci:1,v:"TIE"},
-  {rank:5,a:"windows_ocr",b:"tensorlake_public",ca:0.897618,cb:1.741529,gap:0.843911,span:1.296195,margin:0.651068,flip:0,ci:0,v:"FRAGILE"},
+  {rank:3,a:"easyocr",b:"windows_ocr",ca:0.566887,cb:0.897618,gap:0.330731,span:1.749422,margin:0.189052,flip:2,ci:0,v:"FRAGILE"},
 ],models:[
-  {m:"ppocr-v6（PP-OCR v6 · 本地）",rank:1,shift:1,cer:0.403242,lo:0.325453,hi:0.496946,margin:0.043909,v:"TIE"},
-  {m:"cnocr（PP-OCR v6 检测 + DenseNet-GRU · 本地）",rank:2,shift:1,cer:0.464868,lo:0.405444,hi:0.524727,margin:0.043909,v:"TIE"},
+  {m:"ppocr-v6（PP-OCR v6 · 本地）",rank:1,shift:0,cer:0.403242,lo:0.325453,hi:0.496946,margin:0.043909,v:"TIE"},
+  {m:"cnocr（PP-OCR v6 检测 + DenseNet-GRU · 本地）",rank:2,shift:0,cer:0.464868,lo:0.405444,hi:0.524727,margin:0.043909,v:"TIE"},
   {m:"easyocr（本地）",rank:3,shift:1,cer:0.566887,lo:0.494154,hi:0.623614,margin:0.076297,v:"TIE"},
-  {m:"docling_public（公开保存输出）",rank:4,shift:4,cer:0.768582,lo:0.689977,hi:0.837476,margin:0.099466,v:"TIE"},
-  {m:"windows_ocr（微软内置 · 本地）",rank:5,shift:2,cer:0.897618,lo:0.823227,hi:0.963798,margin:0.099466,v:"TIE"},
-  {m:"tensorlake_public（公开保存输出）",rank:6,shift:0,cer:1.741529,lo:1.245405,hi:2.368765,margin:0.651068,v:"FRAGILE"},
+  {m:"windows_ocr（微软内置 · 本地）",rank:4,shift:1,cer:0.897618,lo:0.823227,hi:0.963798,margin:0.189052,v:"FRAGILE"},
 ]};
 const MAIN_CURVE={levels:['P0','P1','P2','P3','P4','P5'],rows:[
   {m:"ppocr-v6",v:[0.403242,0.393741,0.392798,0.388735,0.387092,0.373147]},
   {m:"cnocr",v:[0.464868,0.455220,0.453517,0.446393,0.444387,0.430597]},
   {m:"easyocr",v:[0.566887,0.554386,0.550486,0.535261,0.530878,0.519077]},
-  {m:"docling_public",v:[0.768582,0.708460,0.707699,0.703670,0.701353,0.698223]},
   {m:"windows_ocr",v:[0.897618,0.886647,0.883880,0.879065,0.876592,0.513215]},
-  {m:"tensorlake_public",v:[1.741529,1.690581,1.690079,1.676307,1.674335,1.673661]},
 ]};
 const D={
  line:{ref:"whole / P0",pairs:[
@@ -251,14 +245,14 @@ document.getElementById("s-home").innerHTML=
 '<p class="note">margin = 相邻名次分数差(gap) ÷ 两配置已采样组内分数极差之和(span，表中 A+B 合计)。参考组包含在参与组内时，margin ≥ 1 保证已采样组内不严格翻转；span 不是未知协议的上界，margin &lt; 1 不证明可翻转。</p></div>'+
 '<div class="card"><h2>核心结论</h2>'+
 modelTable(MAIN)+
-'<div class="hl">200 页主实验里 ppocr-v6 仍排第一（参考组 CER 0.4032），但前两个相邻名的 <b>margin 只有 0.044、0.076</b>，参考组区间重叠，按规则判 <b>TIE</b>——这两段名次本身不成立。easyocr / docling_public 一对在 18 组内出现 <b>6 组逆序</b>，windows / tensorlake 一对 margin 0.651，均判 FRAGILE。五个相邻对里 <b>没有一对拿到 STABLE</b>：名次顺序稳定，但差距不足以抵抗协议切换。</div></div>';
+'<div class="hl">200 页主判定里 ppocr-v6 仍排第一（参考组 CER 0.4032），但前两个相邻名的 <b>margin 只有 0.044、0.076</b>，参考组区间重叠，按规则判 <b>TIE</b>——这两段名次本身不成立。easyocr / windows_ocr 一对在 18 组内出现 <b>2 组 P5 逆序</b>，判 FRAGILE。三个相邻对里 <b>没有一对拿到 STABLE</b>：名次顺序大体稳定，但唯一真实换位来自 Windows OCR 的字间空格规则。</div></div>';
 
 document.getElementById("s-verdict").innerHTML=
 '<div class="card"><h2>如何读这张判定表（3 步）</h2><div class="howto">'+
 '<div class="step"><b>① 看 margin</b>margin = 名次差距(gap) ÷ 两配置已采样组内分数极差之和(span)。它用于检查不严格翻转的充分条件。</div>'+
 '<div class="step"><b>② 对判据</b>参考组 CI 重叠优先标 TIE（规则标签，非显著性或等效检验）；否则已观测翻转或 margin &lt; 1 标 FRAGILE；其余标 STABLE。参考组包含在参与组内时，margin ≥ 1 仅保证已采样组内不严格翻转。</div>'+
 '<div class="step"><b>③ 别误读</b>FRAGILE 需结合触发条件阅读：<b>margin &lt; 1 只表示充分条件未满足</b>，不证明存在可翻转协议；已观测翻转须看翻转组数。</div></div></div>'+
-'<div class="card"><h2>名次可信度判定 —— 200 页主实验（18 组口径）</h2><p class="note">参考组：'+MAIN.ref+'，bootstrap 2000 次，按 167 个文档/页面单元重采样。6 套配置按参考排名组成 5 个相邻名次对（N−1）。</p>'+pairTable(MAIN)+modelTable(MAIN)+'</div>'+
+'<div class="card"><h2>名次可信度判定 —— 200 页主判定（18 组口径）</h2><p class="note">参考组：'+MAIN.ref+'，bootstrap 2000 次，按 167 个文档/页面单元重采样。4 套本地配置按参考排名组成 3 个相邻名次对（N−1）。</p>'+pairTable(MAIN)+modelTable(MAIN)+'</div>'+
 '<div class="card"><h2>历史层：行级层（6 组口径，108 条合成探针）</h2><p class="note">参考组：'+D.line.ref+'。这一层只采样整页切分，正是「少采一个自变量会怎样」的对照：6 组下部分名次对拿到 STABLE，扩到 18 组后同一批数据变成 FRAGILE。与 200 页主实验分层展示，不混算。</p>'+pairTable(D.line)+'</div>'+
 '<div class="card"><h2>反例：口径不匹配时，评测器会安静地给出荒谬排名</h2><p class="note">历史 108 条探针层的全协议空间（18 组混算，参考组 '+D.full.ref+'）。</p>'+pairTable(D.full)+
 '<div class="hl">在 18 组混算口径下，<b>验证码识别模型 ddddocr 排到了第 1 名</b>（0.99 vs 1.82）。机制：那种切分下，行级模型「写得多但结构对不上」被判大量错误；而写得极少的模型反而占便宜。<b>口径与模型范式不匹配时，评测器不报错、不警告。</b></div></div>';
@@ -279,9 +273,9 @@ d.rows.forEach((r,i)=>{const pts=r.v.map((v,k)=>x(k)+","+y(v)).join(" ");
  r.v.forEach((v,k)=>{g+='<circle cx="'+x(k)+'" cy="'+y(v)+'" r="4" fill="'+col[i]+'"/>';});});
 g+='</svg>';
 document.getElementById("s-curve").innerHTML=
-'<div class="card"><h2>宽容度曲线：200 页主实验，六套配置在 P0–P5 的走势</h2>'+
+'<div class="card"><h2>宽容度曲线：200 页主判定，四套本地配置在 P0–P5 的走势</h2>'+
 '<div class="legend">'+d.rows.map((r,i)=>'<span><i class="dot" style="background:'+col[i]+'"></i>'+r.m+'</span>').join("")+'</div>'+g+
-'<div class="hl">六套配置里只有 <b>windows_ocr 在 P5 断崖</b>（0.8766 → 0.5132，降 0.3844）：它的中文输出在字间插空格，P5「删除 CJK 字符间空格」直接改变对齐。其余五套 P0→P5 总降幅都只有 <b>0.03–0.07</b>。<b>「分数对协议敏感」不是普遍规律，取决于输出形态。</b></div>'+
+'<div class="hl">四套本地配置里只有 <b>windows_ocr 在 P5 断崖</b>（0.8766 → 0.5132，降 0.3844）：它的中文输出在字间插空格，P5「删除 CJK 字符间空格」直接改变对齐。其余三套 P0→P5 总降幅都只有 <b>0.030–0.048</b>。<b>「分数对协议敏感」不是普遍规律，取决于输出形态。</b></div>'+
 '<div class="hl">曲线平坦不等于名次稳：参考组 CER 只差 0.06 的两套配置，在整页 / 按行合并 / 按行三种切分下的分数极差（span）可达 <b>0.69–0.71</b>。名次风险主要来自<b>切分口径</b>，而不是 P0–P5 这几档归一化——这正是主实验必须跑满 18 组的原因。</div></div>';
 })();
 
@@ -306,9 +300,9 @@ document.getElementById("s-how").innerHTML=
 '<tr><td>P5</td><td>字形宽容</td><td>繁体 → 简体；删除 CJK 字符间空格</td></tr></table>'+
 '<div class="hl">规则分两类：<b>映射型</b>（P2/P3/P4，长度不变）与<b>长度型</b>（P1/P5，改变长度）。长度型会让「误差率的分母」变小，导致放宽规则分数反而变差。<b>解法是固定分母口径 cer_fixed：分母恒用 P0 下的参考文本长度</b>，使档位间差异不再包含「分母随归一化变化」这一项（比对与对齐仍会改变分数，故不保证单调）。</div></div>'+
 '<div class="card"><h2>一键复现（CPU 即可，无 GPU 依赖）</h2>'+
-'<pre>git clone https://github.com/2026create/RankStab.git\ncd RankStab\npython -m pip install -r requirements-test.txt\npython tests/run_suite.py    # 预期：145 断言 / 79 测试 / 0 失败\n# 200 页主实验复算（文本数据随仓库 data/validation200 分发，原图不入库）\npython run.py --gt data/validation200/gt --models data/validation200/models_out \\\n  --ref-seg whole --boot 2000 --seed 20260921 \\\n  --cluster-field bootstrap_cluster --max-edit-cells 16000000 \\\n  --out ./out/validation200_18组</pre>'+
+'<pre>git clone https://github.com/2026create/RankStab.git\ncd RankStab\npython -m pip install -r requirements-test.txt\npython tests/run_suite.py    # 预期：145 断言 / 79 测试 / 0 失败\n# 200 页主判定复算（文本数据随仓库 data/validation200 分发，原图不入库）\npython tools/audit_inputs.py --gt data/validation200/gt --models data/validation200/models_out --out ./out/input_audit\npython run.py --gt data/validation200/gt --models data/validation200/models_out \\\n  --select-models ppocr-v6,cnocr,easyocr,windows_ocr \\\n  --ref-seg whole --boot 2000 --seed 20260921 \\\n  --cluster-field bootstrap_cluster --max-edit-cells 16000000 \\\n  --out ./out/validation200_local4</pre>'+
 '<p class="note">产物：scores.csv（双口径 CER + bootstrap 区间）、verdicts.csv（相邻名次对判定）、protocol_curve.csv（宽容度曲线）、stability.csv、rank_matrix.csv、meta.json。示例在临时目录生成模拟输入并跑完整 18 组。正式重算请指定新的、尚不存在的输出目录，非空目录会被拒绝。固定已保存输入、代码、参数和环境后可核对评测结果；不承诺真实 OCR 重新推理逐字节一致。</p></div>'+
-'<div class="card"><h2>边界（主动声明）</h2><p style="font-size:13.5px">① 200 页是筛选子集，结论仅适用于本次数据、输出与 18 组协议，<b>不能外推为「通用排名不可信」</b>；② 六套配置里 PP-OCR v6 与 CnOCR 共用检测器、EasyOCR 为独立实现，<b>不等于六个独立引擎</b>；Docling 与 Tensorlake 是公开保存输出，<b>精确模型版本未披露</b>；③ 88 页的原始文档归属无法完全确认，跨榜单归因不成立；④ 三种切分由本项目单调配对实现，尚未与上游 simple_match 源码对齐，数字不能宣称与上游等价；⑤ windows_ocr 的中文输出在字间插空格，其 P0→P5 的巨大降幅（0.8976→0.5132）是长度型归一化规则的典型作用对象，<b>不代表该引擎识别能力变好了</b>；⑥ 外部用户试用与第三方独立复核尚未完成。</p></div>';
+'<div class="card"><h2>边界（主动声明）</h2><p style="font-size:13.5px">① 200 页是筛选子集，结论仅适用于本次数据、输出与 18 组协议，<b>不能外推为「通用排名不可信」</b>；② 四套主判定里 PP-OCR v6 与 CnOCR 共用检测器、EasyOCR 为独立实现，<b>不等于四个独立引擎</b>；Docling 与 Tensorlake 只作输入审计，<b>不评价其整体能力</b>；③ 88 页的原始文档归属无法完全确认，跨榜单归因不成立；④ 三种切分由本项目单调配对实现，尚未与上游 simple_match 源码对齐，数字不能宣称与上游等价；`para/P0` 的 1.08–1.62 含块配对伪影，18 组 span 偏大；⑤ windows_ocr 的中文输出在字间插空格，其 P0→P5 的巨大降幅（0.8976→0.5132）是长度型归一化规则的典型作用对象，<b>不代表该引擎识别能力变好了</b>；⑥ 外部用户试用与第三方独立复核尚未完成。</p></div>';
 
 (function(){
 const b=D.board;
@@ -327,13 +321,13 @@ document.getElementById("s-board").innerHTML=
 '<div class="hl"><b>先说清楚这张表是什么、不是什么：</b><br>'+
 '✅ 这张表是 <b>名次间距分析</b> —— 基于榜单公开的聚合分数，算出相邻名次差多少分。<br>'+
 '❌ 这张表<b>不是</b>稳定度判定 —— 判定需要每个模型的逐页输出，榜单只公布聚合分，我们拿不到。<br>'+
-'真正做了协议重算并给出 STABLE / FRAGILE / TIE 判定的，是<b>「名次判定」页里实测的 6 套配置</b>（200 页、18 组口径）。</div>'+
+'真正做了协议重算并给出 STABLE / FRAGILE / TIE 判定的，是<b>「名次判定」页里实测的 4 套本地配置</b>（200 页、18 组口径）。</div>'+
 kpi+
 '<table><tr><th>名次</th><th>模型</th><th>类型</th><th>参数量</th><th>总分</th><th>与下一名差距（分）</th></tr>'+rows+'</table>'+
 '<p class="note"><span style="color:#dc2626;font-weight:700">红色</span> = 差距不足 0.1 分。统计：最小 '+b.stat.min.toFixed(3)+'，中位 '+b.stat.med.toFixed(3)+'，最大 '+b.stat.max.toFixed(3)+'；&lt; 0.1 分的 '+b.stat.lt01+' 组，&lt; 0.5 分的 '+b.stat.lt05+' 组（共 '+b.stat.npairs+' 组）。</p></div>'+
 '<div class="card"><h2>这张表说明什么</h2>'+
 '<div class="hl">这张表描述上游 <b>0–100 聚合分数的相邻间距</b>。本地单样本 CER 的 0.0 → 1.0 变化与其统计单位、聚合方式不同，<b>不可直接比较</b>；缺少逐页输出和同口径重算，不能据此判定上游榜单会翻转。</div>'+
-'<p class="note">主实验的六套配置分两类：四套本地可跑（PP-OCR v6、CnOCR、EasyOCR、Windows OCR）与两套公开保存输出（Docling、Tensorlake）；它们不代表完整或最小的引擎集合，公开输出的精确版本未披露。工具本身<b>不限制模型数量</b>——接入新模型只需提供它的输出目录，评测代码不需要改。</p></div>';
+'<p class="note">主判定只使用四套本地可跑配置（PP-OCR v6、CnOCR、EasyOCR、Windows OCR）；它们不代表完整或最小的引擎集合。Docling、Tensorlake 两套公开保存输出经输入审计后只作案例，不进入排名。工具本身<b>不限制模型数量</b>——接入新模型只需提供它的输出目录，评测代码不需要改，但接入前应先过输入审计。</p></div>';
 })();
 
 /* ---- 在线检测引擎：与仓库 src/protocol.py 同一套规则的前端实现 ---- */

@@ -1,0 +1,4 @@
+﻿rank,model_a,model_b,cer_a,cer_b,gap,span_a,span_b,margin,flipped_groups,ci_overlap,paired_diff_lo,paired_diff_hi,verdict,ref_group,verdict_reason,min_pair_difference,min_difference_group,max_pair_difference
+1,ppocr-v6,cnocr,0.4032421216444041,0.4648683698612372,0.061626,0.030096,0.034271,0.957421,0,1,0.00807,0.118189,TIE,whole/P0,reference_ci_overlap,0.05729477369990921,whole/P4,0.0616262482168331
+2,cnocr,easyocr,0.4648683698612372,0.5668871309384862,0.102019,0.034271,0.04781,1.24289,0,1,0.051818,0.148147,TIE,whole/P0,reference_ci_overlap,0.0864911598149829,whole/P4,0.102018761077249
+3,easyocr,windows_ocr,0.5668871309384862,0.8976181212985778,0.330731,0.04781,0.384403,0.765202,1,0,0.26542,0.402417,FRAGILE,whole/P0,observed_reversal,-0.005861755933082691,whole/P5,0.34571391518609784

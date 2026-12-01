@@ -1,10 +1,12 @@
 # RankStab 文档解析评分协议敏感性评测
 
-2026-11-22 测试提升版采用 OmniDocBench 筛选的 200 页、六套配置和 18 组协议。参考组显式固定为 whole/P0，bootstrap 2000 次，按 167 个已知文档或页面单元重采样。参考组五个相邻模型对中，2 对出现相对参考组逆序，共 8 个模型对与协议组组合。规则标签为 STABLE 0 对、FRAGILE 2 对、TIE 3 对。
+2026-11-27 输入审计修订版采用 OmniDocBench 筛选的 200 页、四套本地配置和 18 组协议。参考组显式固定为 whole/P0，bootstrap 2000 次，按 167 个已知文档或页面单元重采样。参考组三个相邻模型对中，0 对 STABLE、1 对 FRAGILE、2 对 TIE；唯一 1 对逆序来自 EasyOCR / Windows OCR 的 P5 换位，共 2 个模型对与协议组组合。
 
-四套本地输出为 PP-OCR v6、CnOCR、EasyOCR、Windows OCR，两套为 Docling、Tensorlake 的公开保存输出。CnOCR 使用 PP-OCR v6 检测器与 DenseNet-GRU 识别器。公开输出的精确模型版本未披露。200 页包含原回归集 38 页和新增 162 页，88 页的原始文档归属仍无法完全确认。完整 50 页历史回归集另行保存。
+四套本地输出为 PP-OCR v6、CnOCR、EasyOCR、Windows OCR。CnOCR 使用 PP-OCR v6 检测器与 DenseNet-GRU 识别器。Docling、Tensorlake 两份公开保存输出经输入审计后降级为案例，不进入主判定：Docling 在 142 页简中上 0 页可用（6 页空、136 页非空但零汉字）；Tensorlake 总输出约为真值的 2.66 倍。200 页包含原回归集 38 页和新增 162 页，88 页的原始文档归属仍无法完全确认。完整 50 页历史回归集另行保存。
 
-参考组（whole/P0）的固定分母 CER 依次为 0.4032、0.4649、0.5669、0.7686、0.8976、1.7415，对应 PP-OCR v6、CnOCR、EasyOCR、Docling、Windows OCR、Tensorlake。
+参考组（whole/P0）的固定分母 CER 依次为 0.4032、0.4649、0.5669、0.8976，对应 PP-OCR v6、CnOCR、EasyOCR、Windows OCR。
+
+只保留整页切分的 6 组对照给出 margin 0.9574 / 1.2429 / 0.7652，标签仍为 TIE / TIE / FRAGILE。旧六配置结果（含 Docling、Tensorlake）保留为历史对照，不再作为主结论。
 
 ## 与同类工作的关系
 
@@ -17,7 +19,9 @@
 评分核心使用 Python 标准库，支持 Python 3.10 及以上。以下命令从 02_code 目录执行。
 
 ```powershell
-python run.py --gt data/validation200/gt --models data/validation200/models_out --select-models ppocr-v6,cnocr,easyocr,windows_ocr,docling_public,tensorlake_public --ref-seg whole --boot 2000 --seed 20260921 --cluster-field bootstrap_cluster --max-edit-cells 16000000 --out ./out/validation200
+python tools/audit_inputs.py --gt data/validation200/gt --models data/validation200/models_out --out ./out/input_audit
+python run.py --gt data/validation200/gt --models data/validation200/models_out --select-models ppocr-v6,cnocr,easyocr,windows_ocr --ref-seg whole --boot 2000 --seed 20260921 --cluster-field bootstrap_cluster --max-edit-cells 16000000 --out ./out/validation200_local4
+python run.py --gt data/validation200/gt --models data/validation200/models_out --select-models ppocr-v6,cnocr,easyocr,windows_ocr --seg-modes whole --ref-seg whole --boot 2000 --seed 20260921 --cluster-field bootstrap_cluster --max-edit-cells 16000000 --out ./out/validation200_local4_whole6
 python -m pip install -r requirements-test.txt
 python tests/run_suite.py
 python verify.py
@@ -40,6 +44,6 @@ STABLE 的充分条件限于已测且包含参考组的有限协议集合，等�
 
 145 条回归断言、79 项自动化测试全部通过。四个评分核心文件（metrics / segmatch / runner / protocol）加权行覆盖率 96.55%，分支覆盖率 94.37%（268/284）。10 项指定故障注入均被断言发现。外部 50 页执行 226 项官方文本事实与顺序检查，结果按选中检查微平均。
 
-判定层另有独立验证：60 对已知标签合成样本（STABLE / FRAGILE / TIE 各 20 对）的混淆矩阵 3×3 全中对角线，准确率 1.0；变形测试覆盖交换对称（A/B 互换后标签与翻转组数一致）、幂等性（同输入同参数字节一致）与档位顺序无关性；阈值扫描覆盖 0–2 并对 0.001–0.05 加密。证据在 `evidence/20261123_判定层验证/`。
+判定层另有独立验证：60 对已知标签合成样本（STABLE / FRAGILE / TIE 各 20 对）的混淆矩阵 3×3 全中对角线，准确率 1.0；变形测试覆盖交换对称（A/B 互换后标签与翻转组数一致）、幂等性（同输入同参数字节一致）与档位顺序无关性；阈值扫描覆盖 0–2。该证据基于旧六配置产物，四配置主判定只沿用阈值定义，不沿用旧扫描数字。证据在 `evidence/20261123_判定层验证/`。
 
-主结果位于 `out/validation200/`（10 个产物文件，六份核心 CSV 与归档主实验内容一致；行尾按仓库 `.gitattributes` 统一为 LF），测试与判定层验证证据位于 `evidence/`，输入文本位于 `data/validation200/`（201 页真值 + 六套输出，仅文本，原图不入库，来源与许可见 03_data 的来源核对记录）。PPT、讲稿与评委说明在项目目录 09_国赛，操作记录与回退快照在 06_日志。当前边界包括筛选子集、未知文档归属、公开输出版本、行优先排序、多栏完整解析、真实用户试用与第三方独立复核。
+主结果位于 `out/validation200_local4/`，整页六组对照位于 `out/validation200_local4_whole6/`，输入审计位于 `out/input_audit/`；旧六配置结果保留在 `out/validation200/`，只作历史对照。测试与判定层验证证据位于 `evidence/`，输入文本位于 `data/validation200/`（200 页真值 + 六套输出，仅文本，原图不入库，来源与许可见 03_data 的来源核对记录）。PPT、讲稿与评委说明在项目目录 09_国赛，操作记录与回退快照在 06_日志。当前边界包括筛选子集、未知文档归属、公开输出版本、行优先排序、多栏完整解析、真实用户试用与第三方独立复核。
