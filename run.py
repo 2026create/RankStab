@@ -66,28 +66,33 @@ def _print_summary(res, out_dir: str) -> None:
     verdicts = res.get("verdicts", [])
     if verdicts:
         print("\n【名次可信度判定】相邻名次对 —— 这是本项目的结论形态")
-        print("%-7s %-26s %10s %9s %7s %8s %9s  %s"
-              % ("名次", "名次对", "gap", "margin", "翻转组", "CI重叠", "判定",
-                 "配对差值区间(诊断)"))
+        print("%-7s %-26s %10s %9s %8s %8s %6s %8s %9s  %s"
+              % ("名次", "名次对", "gap", "配对跨度", "margin", "最坏界", "翻转组",
+                 "区间含0", "判定", "配对分差区间"))
         for v in verdicts:
-            ov = ("不可估计" if v["ci_overlap"] == ""
-                  else ("重叠" if v["ci_overlap"] else "不重叠"))
+            tie_flag = ("不可估计" if v.get("paired_ci_includes_zero", "") == ""
+                        else ("是" if v["paired_ci_includes_zero"] else "否"))
+            worst = ("inf" if v["margin_worst"] == "inf"
+                     else "%.4f" % v["margin_worst"])
             pd = ("—" if v["paired_diff_lo"] == ""
                   else "[%+.4f, %+.4f]" % (v["paired_diff_lo"], v["paired_diff_hi"]))
-            print("%-7s %-26s %10.6f %9s %7d %8s %9s  %s"
+            print("%-7s %-26s %10.6f %9.6f %8s %8s %6d %8s %9s  %s"
                   % ("%d vs %d" % (v["rank"], v["rank"] + 1),
                      "%s / %s" % (v["model_a"], v["model_b"]),
-                     v["gap"], v["margin"], v["flipped_groups"],
-                     ov, v["verdict"], pd))
+                     v["gap"], v["pair_span"], v["margin"], worst,
+                     v["flipped_groups"], tie_flag, v["verdict"], pd))
         n_stable = sum(1 for v in verdicts if v["verdict"] == "STABLE")
         print("  -> %d/%d 个相邻名次对站得住（STABLE）；判据见 SPEC.md 第 4.5 节"
               % (n_stable, len(verdicts)))
         n_flip = sum(v["flipped_groups"] for v in verdicts)
         if n_flip == 0:
-            print("  -> 本次参与组内未观测到翻转：FRAGILE 的含义是「未满足不翻转的"
-                  "充分条件」，不等于「已经翻了」")
+            print("  -> 本次参与组内未观测到翻转：FRAGILE 只在观测到逆序时出现")
         else:
             print("  -> 共 %d 个模型对与协议组的组合相对参考组逆序" % n_flip)
+        n_und = sum(1 for v in verdicts if v["verdict"] == "UNDETERMINED")
+        if n_und:
+            print("  -> %d 对可区分但未达充分条件（UNDETERMINED）：不称稳，也不称翻"
+                  % n_und)
 
     # 注意打印的是实际生效的 --out 目录，不是写死的默认值 ——
     # 自定义 --out 时若仍显示默认目录，会让人跑到错的地方找产物。

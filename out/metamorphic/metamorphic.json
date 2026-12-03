@@ -9,27 +9,33 @@
           "a": "ppocr-v6",
           "b": "cnocr",
           "gap": 0.061626,
-          "margin": 0.043909,
+          "pair_span": 0.024746,
+          "margin": 2.490381,
+          "margin_worst": 0.043909,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "cnocr",
           "b": "easyocr",
           "gap": 0.102019,
-          "margin": 0.076297,
+          "pair_span": 0.073651,
+          "margin": 1.385162,
+          "margin_worst": 0.076297,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "easyocr",
           "b": "windows_ocr",
           "gap": 0.330731,
-          "margin": 0.189052,
+          "pair_span": 0.364964,
+          "margin": 0.906202,
+          "margin_worst": 0.189052,
           "flips": 2,
-          "ci_overlap": false,
+          "paired_ci_includes_zero": false,
           "label": "FRAGILE"
         }
       ]
@@ -43,27 +49,33 @@
           "a": "ppocr-v6",
           "b": "cnocr",
           "gap": 0.030813,
-          "margin": 0.043909,
+          "pair_span": 0.012373,
+          "margin": 2.490381,
+          "margin_worst": 0.043909,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "cnocr",
           "b": "easyocr",
           "gap": 0.051009,
-          "margin": 0.076297,
+          "pair_span": 0.036826,
+          "margin": 1.385162,
+          "margin_worst": 0.076297,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "easyocr",
           "b": "windows_ocr",
           "gap": 0.165365,
-          "margin": 0.189052,
+          "pair_span": 0.182482,
+          "margin": 0.906202,
+          "margin_worst": 0.189052,
           "flips": 2,
-          "ci_overlap": false,
+          "paired_ci_includes_zero": false,
           "label": "FRAGILE"
         }
       ]
@@ -77,27 +89,33 @@
           "a": "ppocr-v6",
           "b": "cnocr",
           "gap": 0.123252,
-          "margin": 0.043909,
+          "pair_span": 0.049491,
+          "margin": 2.490381,
+          "margin_worst": 0.043909,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "cnocr",
           "b": "easyocr",
           "gap": 0.204038,
-          "margin": 0.076297,
+          "pair_span": 0.147302,
+          "margin": 1.385162,
+          "margin_worst": 0.076297,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "easyocr",
           "b": "windows_ocr",
           "gap": 0.661462,
-          "margin": 0.189052,
+          "pair_span": 0.729928,
+          "margin": 0.906202,
+          "margin_worst": 0.189052,
           "flips": 2,
-          "ci_overlap": false,
+          "paired_ci_includes_zero": false,
           "label": "FRAGILE"
         }
       ]
@@ -111,19 +129,23 @@
           "a": "ppocr-v6",
           "b": "cnocr",
           "gap": 0.061626,
-          "margin": 0.043909,
+          "pair_span": 0.024746,
+          "margin": 2.490381,
+          "margin_worst": 0.043909,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "cnocr",
           "b": "easyocr",
           "gap": 0.102019,
-          "margin": 0.076297,
+          "pair_span": 0.073651,
+          "margin": 1.385162,
+          "margin_worst": 0.076297,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         }
       ]
     },
@@ -131,6 +153,8 @@
       "id": "M4",
       "name": "加噪稳定性（统计）",
       "pass": true,
+      "safe_eps": 0.014184000000000002,
+      "note": "eps 小于最小余量一半时不改变标签；超过后出现变化属于边界行为",
       "noise": [
         {
           "eps": 0.005,
@@ -155,11 +179,11 @@
         {
           "eps": 0.02,
           "trials": 200,
-          "label_changes": 0,
+          "label_changes": 44,
           "per_pair": {
-            "ppocr-v6/cnocr": 0,
-            "cnocr/easyocr": 0,
-            "easyocr/windows_ocr": 0
+            "ppocr-v6/cnocr": 23,
+            "cnocr/easyocr": 20,
+            "easyocr/windows_ocr": 1
           }
         }
       ]
@@ -178,27 +202,33 @@
           "a": "ppocr-v6",
           "b": "cnocr",
           "gap": 0.061626,
-          "margin": 0.043909,
+          "pair_span": 0.024746,
+          "margin": 2.490381,
+          "margin_worst": 0.043909,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "cnocr",
           "b": "easyocr",
           "gap": 0.102019,
-          "margin": 0.076297,
+          "pair_span": 0.073651,
+          "margin": 1.385162,
+          "margin_worst": 0.076297,
           "flips": 0,
-          "ci_overlap": true,
-          "label": "TIE"
+          "paired_ci_includes_zero": false,
+          "label": "STABLE"
         },
         {
           "a": "easyocr",
           "b": "windows_ocr",
           "gap": 0.330731,
-          "margin": 0.189052,
+          "pair_span": 0.364964,
+          "margin": 0.906202,
+          "margin_worst": 0.189052,
           "flips": 2,
-          "ci_overlap": false,
+          "paired_ci_includes_zero": false,
           "label": "FRAGILE"
         }
       ]
@@ -209,27 +239,33 @@
       "a": "ppocr-v6",
       "b": "cnocr",
       "gap": 0.061626,
-      "margin": 0.043909,
+      "pair_span": 0.024746,
+      "margin": 2.490381,
+      "margin_worst": 0.043909,
       "flips": 0,
-      "ci_overlap": true,
-      "label": "TIE"
+      "paired_ci_includes_zero": false,
+      "label": "STABLE"
     },
     {
       "a": "cnocr",
       "b": "easyocr",
       "gap": 0.102019,
-      "margin": 0.076297,
+      "pair_span": 0.073651,
+      "margin": 1.385162,
+      "margin_worst": 0.076297,
       "flips": 0,
-      "ci_overlap": true,
-      "label": "TIE"
+      "paired_ci_includes_zero": false,
+      "label": "STABLE"
     },
     {
       "a": "easyocr",
       "b": "windows_ocr",
       "gap": 0.330731,
-      "margin": 0.189052,
+      "pair_span": 0.364964,
+      "margin": 0.906202,
+      "margin_worst": 0.189052,
       "flips": 2,
-      "ci_overlap": false,
+      "paired_ci_includes_zero": false,
       "label": "FRAGILE"
     }
   ],
@@ -257,11 +293,11 @@
     {
       "eps": 0.02,
       "trials": 200,
-      "label_changes": 0,
+      "label_changes": 44,
       "per_pair": {
-        "ppocr-v6/cnocr": 0,
-        "cnocr/easyocr": 0,
-        "easyocr/windows_ocr": 0
+        "ppocr-v6/cnocr": 23,
+        "cnocr/easyocr": 20,
+        "easyocr/windows_ocr": 1
       }
     }
   ]

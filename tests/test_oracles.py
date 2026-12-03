@@ -159,25 +159,31 @@ class VerdictOracleTests(unittest.TestCase):
         self.assertEqual(pair['min_pair_difference'], .5)
         self.assertEqual(pair['verdict_reason'], 'sufficient_margin')
 
-    def test_margin_equal_one_allows_tie_without_reversal(self):
-        pair = self.run_matrix([0, .25, .25, .25, .25, .25], [.25] * 6)['verdicts'][0]
+    def test_margin_equal_one_is_not_sufficient(self):
+        # gap 恰好等于配对跨度：只能推出「不更差」，允许追平，不能判 STABLE。
+        # 这里把配对区间钉成不含 0，隔离出 margin 边界本身的行为。
+        with patch.object(runner, 'bootstrap_diff_ci', return_value=(.25, .25)):
+            pair = self.run_matrix([0, .25, .25, .25, .25, .25], [.25] * 6)['verdicts'][0]
         self.assertEqual(pair['margin'], 1)
-        self.assertEqual(pair['verdict'], 'STABLE')
+        self.assertEqual(pair['verdict'], 'UNDETERMINED')
+        self.assertEqual(pair['verdict_reason'], 'unproven_margin')
         self.assertEqual(pair['flipped_groups'], 0)
-        self.assertEqual(pair['min_pair_difference'], 0)
 
-    def test_common_score_shift_can_leave_margin_insufficient(self):
+    def test_common_score_shift_cancels_in_paired_span(self):
+        # 两模型同向漂移时，共同部分在配对后抵消，剩下的才是相对位置的抖动。
         pair = self.run_matrix([0, .5, .5, .5, .5, .5], [.25, .75, .75, .75, .75, .75])['verdicts'][0]
-        self.assertEqual(pair['verdict'], 'FRAGILE')
-        self.assertEqual(pair['verdict_reason'], 'insufficient_margin')
+        self.assertEqual(pair['verdict'], 'STABLE')
+        self.assertEqual(pair['margin'], 'inf')
+        self.assertEqual(pair['pair_span'], 0)
+        self.assertEqual(pair['verdict_reason'], 'sufficient_margin')
         self.assertEqual(pair['flipped_groups'], 0)
         self.assertEqual(pair['min_pair_difference'], .25)
 
-    def test_ci_overlap_takes_precedence_over_observed_reversal(self):
-        with patch.object(runner, 'bootstrap_ci', return_value=(0, 1)):
+    def test_paired_ci_including_zero_takes_precedence(self):
+        with patch.object(runner, 'bootstrap_diff_ci', return_value=(0, 1)):
             pair = self.run_fixture()['verdicts'][0]
         self.assertEqual(pair['verdict'], 'TIE')
-        self.assertEqual(pair['verdict_reason'], 'reference_ci_overlap')
+        self.assertEqual(pair['verdict_reason'], 'paired_ci_includes_zero')
         self.assertEqual(pair['flipped_groups'], 12)
 
     def test_equal_scores_and_zero_spans_are_tie(self):

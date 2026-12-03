@@ -26,7 +26,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from src.metrics import bootstrap_ci, corpus_cer  # noqa: E402
+from src.metrics import bootstrap_ci, bootstrap_diff_ci, corpus_cer  # noqa: E402
 
 REF_SEG, REF_LEVEL = "whole", "P0"
 
@@ -57,7 +57,7 @@ def load_samples(path):
 
 
 def judge(mat, protos, models, ci_map):
-    """按与 run.py 相同的规则给出相邻对判定。ci_map[(a,b)] -> 区间是否重叠。"""
+    """按与 run.py 相同的规则给出相邻对判定。ci_map[(a,b)] -> 配对分差区间是否含 0。"""
     ref = (REF_SEG, REF_LEVEL)
     order = sorted(models, key=lambda m: mat[(m, ref)])
     pairs = []
@@ -65,32 +65,42 @@ def judge(mat, protos, models, ci_map):
         gap = mat[(b, ref)] - mat[(a, ref)]
         span_a = max(mat[(a, p)] for p in protos) - min(mat[(a, p)] for p in protos)
         span_b = max(mat[(b, p)] for p in protos) - min(mat[(b, p)] for p in protos)
-        margin = gap / (span_a + span_b) if (span_a + span_b) else float("inf")
+        pair_span = max(abs((mat[(b, p)] - mat[(a, p)]) - gap) for p in protos)
+        margin = gap / pair_span if pair_span else float("inf")
+        margin_worst = gap / (span_a + span_b) if (span_a + span_b) else float("inf")
         flips = sum(1 for p in protos if mat[(b, p)] - mat[(a, p)] < 0)
-        overlap = ci_map.get((a, b), False)
-        if overlap:
+        tie = ci_map.get((a, b), False)
+        if tie:
             label = "TIE"
-        elif flips > 0 or margin < 1:
+        elif margin > 1:
+            label = "STABLE"
+        elif flips > 0:
             label = "FRAGILE"
         else:
-            label = "STABLE"
-        pairs.append({"a": a, "b": b, "gap": round(gap, 6), "margin": round(margin, 6),
-                      "flips": flips, "ci_overlap": overlap, "label": label})
+            label = "UNDETERMINED"
+        pairs.append({"a": a, "b": b, "gap": round(gap, 6),
+                      "pair_span": round(pair_span, 6),
+                      "margin": round(margin, 6),
+                      "margin_worst": round(margin_worst, 6),
+                      "flips": flips, "paired_ci_includes_zero": tie, "label": label})
     return pairs
 
 
-def ci_overlaps(samples, models):
+def paired_ties(samples, models):
+    """参考组下配对分差区间是否含 0；返回 (tie_map, ci_map)。"""
     ref = [s for s in samples if (s["seg_mode"], s["level"]) == (REF_SEG, REF_LEVEL)]
-    ci = {}
-    for m in models:
-        rows = [s for s in ref if s["model"] == m]
-        ci[m] = bootstrap_ci(rows, n_boot=2000, seed=20260921, key="cer_fixed")
-    order = sorted(models, key=lambda m: corpus_cer([s for s in ref if s["model"] == m])["cer_fixed"])
-    out = {}
+    by_model = {m: {s["sample_id"]: s for s in ref if s["model"] == m} for m in models}
+    order = sorted(models, key=lambda m: corpus_cer(list(by_model[m].values()))["cer_fixed"])
+    ties, cis = {}, {}
     for a, b in zip(order, order[1:]):
-        la, ha = ci[a]; lb, hb = ci[b]
-        out[(a, b)] = (la is not None and lb is not None and not (ha < lb or hb < la))
-    return out, ci
+        ids = sorted(set(by_model[a]) & set(by_model[b]))
+        rows_a = [by_model[a][i] for i in ids]
+        rows_b = [by_model[b][i] for i in ids]
+        lo, hi = bootstrap_diff_ci(rows_a, rows_b, n_boot=2000,
+                                   seed=20260921, key="cer_fixed")
+        cis[(a, b)] = (lo, hi)
+        ties[(a, b)] = (lo is not None and hi is not None and lo <= 0 <= hi)
+    return ties, cis
 
 
 def main():
@@ -105,7 +115,7 @@ def main():
     mat, protos = load_scores(args.scores)
     samples = load_samples(args.samples)
     models = sorted({m for m, _ in mat})
-    ci_map, ci = ci_overlaps(samples, models)
+    ci_map, ci = paired_ties(samples, models)
     base = judge(mat, protos, models, ci_map)
 
     results = {"relations": [], "baseline": base}
@@ -144,8 +154,18 @@ def main():
         noise.append({"eps": eps, "trials": args.noise_trials, "label_changes": changed,
                       "per_pair": detail})
     results["noise"] = noise
-    results["relations"].append({"id": "M4", "name": "加噪稳定性（统计）", "pass": all(n["label_changes"] == 0 for n in noise),
-                                "noise": noise})
+    # 加噪是否「应当」改变标签：每个分数最多被扰动 eps，配对跨度最多增加 2eps。
+    # 因此 2eps 小于最小余量 gap−pair_span 时，STABLE 不可能被噪声推翻；
+    # 超过这个界再变化，是边界行为，不是判据缺陷。
+    slacks = [p["gap"] - p["pair_span"] for p in base if p["margin"] > 1]
+    safe_eps = (min(slacks) / 2.0) if slacks else 0.0
+    ok_noise = all(n["label_changes"] == 0 for n in noise if n["eps"] < safe_eps)
+    results["relations"].append({
+        "id": "M4", "name": "加噪稳定性（统计）", "pass": bool(ok_noise),
+        "safe_eps": safe_eps,
+        "note": "eps 小于最小余量一半时不改变标签；超过后出现变化属于边界行为",
+        "noise": noise,
+    })
     # M5 复制拼接
     dup = []
     for s in samples:
@@ -173,12 +193,14 @@ def main():
 
     lines = ["# 判据有效性：蜕变关系检查", "", "基线判定（应与 verdicts.csv 一致）：", ""]
     for p in base:
-        lines.append(f"- {p['a']} / {p['b']}：gap {p['gap']:.4f}，margin {p['margin']:.4f}，"
-                     f"逆序 {p['flips']}，区间重叠 {p['ci_overlap']} → **{p['label']}**")
+        lines.append(f"- {p['a']} / {p['b']}：gap {p['gap']:.4f}，配对跨度 {p['pair_span']:.4f}，"
+                     f"margin {p['margin']:.4f}（最坏界 {p['margin_worst']:.4f}），"
+                     f"逆序 {p['flips']}，配对区间含 0 {p['paired_ci_includes_zero']} → **{p['label']}**")
     lines += ["", "## 关系", ""]
     for r in results["relations"]:
         lines.append(f"- {r['id']} {r['name']}：{'通过' if r['pass'] else '未通过'}")
     lines += ["", "## 加噪", ""]
+    lines.append(f"- 安全扰动上限（最小余量的一半）：eps < {safe_eps:.4f} 时标签不应改变")
     for n in noise:
         lines.append(f"- ε={n['eps']}，{n['trials']} 次，标签变化 {n['label_changes']} 次；分对：{n['per_pair']}")
     open(os.path.join(args.out, "metamorphic.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")

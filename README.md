@@ -1,12 +1,14 @@
 # RankStab 文档解析评分协议敏感性评测
 
-2026-11-27 输入审计修订版采用 OmniDocBench 筛选的 200 页、四套本地配置和 18 组协议。参考组显式固定为 whole/P0，bootstrap 2000 次，按 167 个已知文档或页面单元重采样。参考组三个相邻模型对中，0 对 STABLE、1 对 FRAGILE、2 对 TIE；唯一 1 对逆序来自 EasyOCR / Windows OCR 的 P5 换位，共 2 个模型对与协议组组合。
+2026-11-27 输入审计修订版采用 OmniDocBench 筛选的 200 页、四套本地配置和 18 组协议。参考组显式固定为 whole/P0，bootstrap 2000 次，按 167 个已知文档或页面单元重采样。参考组三个相邻模型对中，2 对 STABLE、1 对 FRAGILE、0 对 TIE：前两对在 18 组协议内未翻转且 margin 均大于 1（2.490 / 1.385），第三对 margin 0.906 且有 2 组实测逆序。唯一逆序来自 EasyOCR / Windows OCR 的 P5 换位，共 2 个模型对与协议组组合。
 
 四套本地输出为 PP-OCR v6、CnOCR、EasyOCR、Windows OCR。CnOCR 使用 PP-OCR v6 检测器与 DenseNet-GRU 识别器。Docling、Tensorlake 两份公开保存输出经输入审计后降级为案例，不进入主判定：Docling 在 142 页简中上 0 页可用（6 页空、136 页非空但零汉字）；Tensorlake 总输出约为真值的 2.66 倍。200 页包含原回归集 38 页和新增 162 页，88 页的原始文档归属仍无法完全确认。完整 50 页历史回归集另行保存。
 
 参考组（whole/P0）的固定分母 CER 依次为 0.4032、0.4649、0.5669、0.8976，对应 PP-OCR v6、CnOCR、EasyOCR、Windows OCR。
 
-只保留整页切分的 6 组对照给出 margin 0.9574 / 1.2429 / 0.7652，标签仍为 TIE / TIE / FRAGILE。旧六配置结果（含 Docling、Tensorlake）保留为历史对照，不再作为主结论。
+只保留整页切分的 6 组对照给出 margin 14.2275 / 6.5702 / 0.9826，标签 STABLE / STABLE / FRAGILE；同一批数据的「跨度之和」旧口径 0.9574 / 1.2429 / 0.7652 只作参考量保留。旧六配置结果（含 Docling、Tensorlake）保留为历史对照，不再作为主结论。
+
+判定口径自 v1.8 起：margin = gap ÷ **配对跨度**（各参与组上分差偏离参考组 gap 的最大绝对值），严格大于 1 才是已测协议内不翻转的充分条件；TIE 改按**配对分差区间是否含 0**；新增第四态 UNDETERMINED（可区分但未证到稳、也没观测到翻转）。原「gap ÷ (span_a+span_b)」保留为 `margin_worst`，是最坏情况界，不参与判定。
 
 ## 与同类工作的关系
 
@@ -25,6 +27,9 @@ python run.py --gt data/validation200/gt --models data/validation200/models_out 
 python -m pip install -r requirements-test.txt
 python tests/run_suite.py
 python verify.py
+python tools/metamorphic_checks.py --noise-trials 200
+python tools/threshold_sweep.py
+python tools/reference_sensitivity.py
 ```
 
 输入真值目录包含 index.json 和每个样本的 Markdown，模型目录按模型名和样本编号组织。缺失预测按空文本计分，并登记 meta.json。默认拒绝覆盖非空结果目录，--force 在新结果全部生成成功后执行替换。
@@ -34,16 +39,16 @@ python verify.py
 - scores.csv 保存语料级 CER、S/D/I 和重采样区间。
 - sample_scores.csv 保存每个样本在每个模型和协议下的误差统计。
 - rank_matrix.csv 保存各协议的模型顺序。
-- verdicts.csv 保存参考组相邻对的 gap、span、margin、标签、判定原因和最小配对分差。
+- verdicts.csv 保存参考组相邻对的 gap、配对跨度、margin、最坏界、标签、判定原因、配对区间与最小配对分差。
 - pair_protocol_details.csv 保存逐协议 B−A 分差和相对参考组的方向。
 - stability.csv、protocol_curve.csv、meta.json 和离线 report.html 保存摘要、参考切分曲线、运行参数及复算命令。
 
-STABLE 的充分条件限于已测且包含参考组的有限协议集合，等号允许追平。FRAGILE 的原因可能为实际逆序或充分条件未满足。TIE 按参考组区间重叠给出。最小配对分差独立显示是否实际逆序。每种切分内固定 P0 参考长度，上游匈牙利指派与本项目单调配对的差异已另行受控测试。
+STABLE 的充分条件限于已测且包含参考组的有限协议集合，margin 必须严格大于 1（等号只能推出不更差，允许追平）。FRAGILE 只在观测到逆序时给出；margin ≤ 1 且未观测到逆序判 UNDETERMINED（未证到，不称翻）。TIE 按参考组配对分差区间是否含 0 给出，不是等效性检验。最小配对分差独立显示是否实际逆序。每种切分内固定 P0 参考长度，上游匈牙利指派与本项目单调配对的差异已另行受控测试。
 
 ## 验证和材料
 
-145 条回归断言、79 项自动化测试全部通过。四个评分核心文件（metrics / segmatch / runner / protocol）加权行覆盖率 96.55%，分支覆盖率 94.37%（268/284）。10 项指定故障注入均被断言发现。外部 50 页执行 226 项官方文本事实与顺序检查，结果按选中检查微平均。
+147 条回归断言、79 项自动化测试全部通过。四个评分核心文件（metrics / segmatch / runner / protocol）加权行覆盖率 96.55%，分支覆盖率 94.37%（268/284）。10 项指定故障注入均被断言发现。外部 50 页执行 226 项官方文本事实与顺序检查，结果按选中检查微平均。
 
-判定层另有独立验证：60 对已知标签合成样本（STABLE / FRAGILE / TIE 各 20 对）的混淆矩阵 3×3 全中对角线，准确率 1.0；变形测试覆盖交换对称（A/B 互换后标签与翻转组数一致）、幂等性（同输入同参数字节一致）与档位顺序无关性；阈值扫描覆盖 0–2。该证据基于旧六配置产物，四配置主判定只沿用阈值定义，不沿用旧扫描数字。证据在 `evidence/20261123_判定层验证/`。
+判定层另有独立验证：60 对已知标签合成样本（STABLE / FRAGILE / TIE 各 20 对）的混淆矩阵 3×3 全中对角线，准确率 1.0；变形测试覆盖交换对称（A/B 互换后标签与翻转组数一致）、幂等性（同输入同参数字节一致）与档位顺序无关性。该证据基于旧六配置产物与三态判据，四配置主判定只沿用其结构，不沿用旧标签数字。阈值扫描与新口径的单调性见 `out/metamorphic/threshold_sweep_local4.csv`（1.0 是唯一既不含已翻对、也不多判稳的门槛；调大只会把可判稳的对推向未证到）。参考协议敏感性见 `out/reference_sensitivity/`。证据在 `evidence/20261123_判定层验证/`。
 
 主结果位于 `out/validation200_local4/`，整页六组对照位于 `out/validation200_local4_whole6/`，输入审计位于 `out/input_audit/`；旧六配置结果保留在 `out/validation200/`，只作历史对照。测试与判定层验证证据位于 `evidence/`，输入文本位于 `data/validation200/`（200 页真值 + 六套输出，仅文本，原图不入库，来源与许可见 03_data 的来源核对记录）。PPT、讲稿与评委说明在项目目录 09_国赛，操作记录与回退快照在 06_日志。当前边界包括筛选子集、未知文档归属、公开输出版本、行优先排序、多栏完整解析、真实用户试用与第三方独立复核。

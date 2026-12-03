@@ -157,12 +157,15 @@ def build(res: Dict, out_path: str) -> str:
 
     # ---- 名次可信度判定表 ----
     _V_STYLE = {"STABLE": ("#0F6E56", "#FFFFFF"), "FRAGILE": ("#EF9F27", "#3B2200"),
-                "TIE": ("#CECBF6", "#26215C")}
+                "TIE": ("#CECBF6", "#26215C"),
+                "UNDETERMINED": ("#E6E4DC", "#2C2C2A")}
     verdict_rows = []
-    reasons = {'reference_ci_overlap': '参考组区间重叠',
+    reasons = {'paired_ci_includes_zero': '配对分差区间含 0',
                'observed_reversal': '已测协议出现逆序',
-               'insufficient_margin': '稳定充分条件未满足',
-               'sufficient_margin': '满足已测范围内的稳定充分条件'}
+               'unproven_margin': '可区分，但未达不翻转充分条件',
+               'sufficient_margin': '满足已测协议内的不翻转充分条件',
+               'reference_ci_overlap': '参考组区间重叠（历史口径）',
+               'insufficient_margin': '稳定充分条件未满足（历史口径）'}
     for v in res.get("verdicts", []):
         bg, fg = _V_STYLE.get(v["verdict"], ("#F1EFE8", "#2C2C2A"))
         margin_txt = "∞" if v["margin"] == "inf" else "%.3f" % v["margin"]
@@ -290,7 +293,7 @@ code{background:#F1EFE8;padding:1px 6px;border-radius:4px;font-size:12px}
 <table><thead><tr><th>名次对</th><th>相邻模型</th><th>参考分 A</th><th>参考分 B</th>
 <th>margin</th><th>配对差值区间</th><th>翻转组数</th><th>区间重叠</th><th>判定</th><th>判定依据</th></tr></thead>
 <tbody>%s</tbody></table>
-<div class="note">margin = 名次差距 ÷ 两个模型在<b>本次参与组内</b>的分数极差之和。margin ≥ 1 仅在已采样且包含参考组的协议组内保证不严格翻转（等号可追平），不能外推到未采样协议；margin &lt; 1 只说明「不翻转」的充分条件不成立，<b>不等于已经翻转</b>，是否翻转以「翻转组数」为准。配对差值区间为诊断量，不参与判定；判定仍按参考组各自区间是否重叠（重叠即 TIE，是规则标签而非正式显著性检验）。</div>
+<div class="note">margin = 名次差距 ÷ <b>配对跨度</b>（各参与组上「两名分差偏离参考组 gap」的最大绝对值）。margin 严格大于 1 才是「已测协议内名次不翻转」的充分条件；等于 1 只能推出不更差，允许追平。margin ≤ 1 时：观测到逆序判 FRAGILE，否则判 UNDETERMINED（能区分，但没证到稳）。TIE 按参考组<b>配对分差</b>的 95%% 区间是否含 0 判定；两个模型各自区间是否重叠只作诊断。结论只对本次参与组成立，不外推到未采样协议。</div>
 
 %s
 

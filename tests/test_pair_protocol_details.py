@@ -80,7 +80,7 @@ class PairProtocolDetailsTests(unittest.TestCase):
             output = root / 'out'
             result = runner.run(str(gt), str(models), str(output), seg_modes=['whole'],
                                 n_boot=2, make_html_report=True)
-            self.assertEqual(result['verdicts'][0]['verdict'], 'FRAGILE')
+            self.assertEqual(result['verdicts'][0]['verdict'], 'UNDETERMINED')
             report = (output / 'report.html').read_text(encoding='utf-8')
             self.assertIn('存在不可估计的置信区间', report)
 

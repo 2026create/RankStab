@@ -1,0 +1,50 @@
+{
+  "ref_seg": "whole",
+  "refs": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5"
+  ],
+  "n_pairs": 4,
+  "pairs_with_label_change": [
+    "cnocr / easyocr",
+    "cnocr / windows_ocr"
+  ],
+  "per_pair": {
+    "cnocr / ppocr-v6": {
+      "P0": "STABLE",
+      "P1": "STABLE",
+      "P2": "STABLE",
+      "P3": "STABLE",
+      "P4": "STABLE",
+      "P5": "STABLE"
+    },
+    "cnocr / easyocr": {
+      "P0": "STABLE",
+      "P1": "STABLE",
+      "P2": "STABLE",
+      "P3": "STABLE",
+      "P4": "STABLE",
+      "P5": "非相邻"
+    },
+    "easyocr / windows_ocr": {
+      "P0": "FRAGILE",
+      "P1": "FRAGILE",
+      "P2": "FRAGILE",
+      "P3": "FRAGILE",
+      "P4": "FRAGILE",
+      "P5": "FRAGILE"
+    },
+    "cnocr / windows_ocr": {
+      "P0": "非相邻",
+      "P1": "非相邻",
+      "P2": "非相邻",
+      "P3": "非相邻",
+      "P4": "非相邻",
+      "P5": "UNDETERMINED"
+    }
+  }
+}

@@ -5,7 +5,7 @@
     scores.csv          每个 (模型, 切分, 协议) 的语料级 CER 及 S/D/I（双口径）
     rank_matrix.csv     18 组下每个模型的名次
     stability.csv       每个模型的名次区间 / 位移 / 标准差 + 名次可信度摘要
-    verdicts.csv        ★ 相邻名次对的可信度判定（STABLE / FRAGILE / TIE）
+    verdicts.csv        ★ 相邻名次对的可信度判定（STABLE / FRAGILE / TIE / UNDETERMINED）
     protocol_curve.csv  模型 x 档位 的宽容度曲线（固定分母口径）
     meta.json           运行元信息（样本数、模型数、种子、繁简后端、单调性自检）
 
@@ -34,9 +34,10 @@ BOOTSTRAP_SEED = 20260921
 REF_SEG = "para_merge"
 REF_LEVEL = "P0"
 
-# margin 阈值。取 1.0 不是拍脑袋：margin = gap / (span_a + span_b)，
-# 等于 1 就是「领先幅度正好等于协议能把两者各自掀起的极限」——
-# >= 1 仅保证已观测参与组内不严格翻转；< 1 不证明存在翻转。
+# margin 阈值。取 1.0 不是拍脑袋：margin = gap / 配对跨度，
+# 配对跨度是各参与组上「分差偏离参考组 gap」的最大绝对值。
+# gap > 配对跨度 ⟺ margin > 1，是「已测协议内不翻转」的充分条件（见 SPEC 4.5）。
+# 必须**严格**大于：gap 恰好等于跨度时只能推出「不更差」，允许追平。
 MARGIN_THRESHOLD = 1.0
 
 
@@ -426,12 +427,37 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
 
     ref_order = sorted(models.keys(), key=lambda m: (ref_score[m], m))
 
-    def _margin(a: str, b: str) -> float:
-        """margin = gap / (span_a + span_b)。
+    def _pair_span(a: str, b: str) -> float:
+        """配对跨度：各参与组上「分差偏离参考组 gap」的最大绝对值。
 
-        >= 1：参考组包含于参与组时，仅保证已观测协议集合内不严格翻转。
-             span 可能随未采样协议而增大，不能外推此保证。
-        < 1 ：未满足不翻转的充分条件，不证明存在可翻转协议。
+        两模型在同一组里同时受协议影响，共同漂移相减后抵消，剩下的才是
+        「协议是否改变了两者的相对位置」。span_a + span_b 把共同漂移重复
+        计了一次，只是无条件但极保守的上界，不能当作判定分母。
+        """
+        gap = ref_score[b] - ref_score[a]
+        worst = 0.0
+        for _k, items in groups.items():
+            d = {it["model"]: it["cer_fixed"] for it in items}
+            worst = max(worst, abs((d[b] - d[a]) - gap))
+        return worst
+
+    def _margin(a: str, b: str) -> float:
+        """实测界 margin = gap / 配对跨度（判定用）。
+
+        > 1：已测参与组内名次不翻转的充分条件成立（严格大于，等号可追平）。
+        <= 1：充分条件不成立；是否翻转以「翻转组数」为准，不据此称已翻转。
+        """
+        gap = abs(ref_score[a] - ref_score[b])
+        p = _pair_span(a, b)
+        if p <= 0:
+            return 0.0 if gap == 0 else float("inf")
+        return gap / p
+
+    def _margin_worst(a: str, b: str) -> float:
+        """最坏情况界 margin = gap / (span_a + span_b)。参考量，不参与判定。
+
+        不假设两模型的协议敏感度有任何关系，故是无条件上界；
+        代价是极保守：跨度之和通常远大于配对跨度。
         """
         s = span[a] + span[b]
         if s <= 0:
@@ -462,15 +488,38 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
             return None
         return not (ha < lb - 1e-12 or hb < la - 1e-12)
 
+    _paired_cache: Dict[Tuple[str, str], Tuple] = {}
+
+    def _paired_ci(a: str, b: str):
+        """参考组下配对分差 (B−A) 的 95% 区间；TIE 判定的依据。
+
+        TIE 的定义改为「配对分差区间含 0」：两模型在同一批文档上评分，
+        差值比各自分数稳定得多，用边际区间重叠判 TIE 会系统性把可区分
+        的差异判成不可区分。
+        """
+        key = (a, b)
+        if key in _paired_cache:
+            return _paired_cache[key]
+        rows_a = per_sample[(ref_seg, ref_lvl, a)]
+        rows_b = per_sample[(ref_seg, ref_lvl, b)]
+        if bootstrap_cluster_field:
+            rows_a = cluster_rows(rows_a, clusters)
+            rows_b = cluster_rows(rows_b, clusters)
+        out = bootstrap_diff_ci(rows_a, rows_b, n_boot=n_boot, seed=bootstrap_seed)
+        _paired_cache[key] = out
+        return out
+
     def _verdict(a: str, b: str) -> str:
         # 判定优先级：先确认「有没有赢」，再谈「稳不稳」。
-        if _overlap(a, b) is True:
-            return "TIE"          # 同一套规则下就分不出胜负，名次本身无意义
+        # 统计上不可区分时，讨论规则敏感性没有意义，先判 TIE。
+        d_lo, d_hi = _paired_ci(a, b)
+        if d_lo is not None and d_hi is not None and d_lo <= 0.0 <= d_hi:
+            return "TIE"          # 配对分差区间含 0：这批数据分不出胜负
+        if _margin(a, b) > MARGIN_THRESHOLD:
+            return "STABLE"       # 严格大于 1：已测协议内不翻转的充分条件成立
         if _flips(a, b) > 0:
             return "FRAGILE"      # 参与组里已经翻过 —— 实证下界
-        if _margin(a, b) < MARGIN_THRESHOLD:
-            return "FRAGILE"      # 未达到已观测集合内不翻转的充分条件
-        return "STABLE"           # 仅在已观测参与组内保证不严格翻转
+        return "UNDETERMINED"     # 能区分，但稳的充分条件不成立，也没看到翻转
 
     def _fmt_margin(x: float):
         return "inf" if x == float("inf") else round(x, 6)
@@ -478,39 +527,35 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
     pair_rows: List[Dict] = []
     for i in range(len(ref_order) - 1):
         a, b = ref_order[i], ref_order[i + 1]
-        ov = _overlap(a, b)
-        # 配对差值区间：仅作诊断，不参与 verdict。
-        reference_rows_a = per_sample[(ref_seg, ref_lvl, a)]
-        reference_rows_b = per_sample[(ref_seg, ref_lvl, b)]
-        if bootstrap_cluster_field:
-            reference_rows_a = cluster_rows(reference_rows_a, clusters)
-            reference_rows_b = cluster_rows(reference_rows_b, clusters)
-        d_lo, d_hi = bootstrap_diff_ci(
-            reference_rows_a, reference_rows_b,
-            n_boot=n_boot, seed=bootstrap_seed,
-        )
+        ov = _overlap(a, b)            # 边际区间是否重叠：仅作诊断
+        d_lo, d_hi = _paired_ci(a, b)  # 配对分差区间：TIE 的判定依据
         differences = []
         for (seg, lvl), items in groups.items():
             values = {item['model']: item['cer_fixed'] for item in items}
             differences.append((values[b] - values[a], '%s/%s' % (seg, lvl)))
         minimum_difference, minimum_group = min(differences, key=lambda item: item[0])
         verdict = _verdict(a, b)
-        reason = 'sufficient_margin'
-        if ov is True:
-            reason = 'reference_ci_overlap'
-        elif _flips(a, b) > 0:
+        if verdict == 'TIE':
+            reason = 'paired_ci_includes_zero'
+        elif verdict == 'STABLE':
+            reason = 'sufficient_margin'
+        elif verdict == 'FRAGILE':
             reason = 'observed_reversal'
-        elif _margin(a, b) < MARGIN_THRESHOLD:
-            reason = 'insufficient_margin'
+        else:
+            reason = 'unproven_margin'
         pair_rows.append({
             "rank": i + 1,
             "model_a": a, "model_b": b,
             "cer_a": ref_score[a], "cer_b": ref_score[b],
             "gap": round(ref_score[b] - ref_score[a], 6),
             "span_a": round(span[a], 6), "span_b": round(span[b], 6),
+            "pair_span": round(_pair_span(a, b), 6),
             "margin": _fmt_margin(_margin(a, b)),
+            "margin_worst": _fmt_margin(_margin_worst(a, b)),
             "flipped_groups": _flips(a, b),
             "ci_overlap": "" if ov is None else int(ov),
+            "paired_ci_includes_zero": ("" if d_lo is None
+                                        else int(d_lo <= 0.0 <= d_hi)),
             "paired_diff_lo": "" if d_lo is None else round(d_lo, 6),
             "paired_diff_hi": "" if d_hi is None else round(d_hi, 6),
             "verdict": verdict,
@@ -628,10 +673,14 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
         "ref_group": {"seg_mode": ref_seg, "level": ref_lvl},
         "verdict_rule": {
             "margin_threshold": MARGIN_THRESHOLD,
-            "margin_formula": "gap / (span_a + span_b)",
+            "margin_strict": True,
+            "margin_formula": "gap / pair_span",
+            "pair_span_formula": "max over groups |(cer_b - cer_a) - gap|",
+            "margin_worst_formula": "gap / (span_a + span_b)",
+            "tie_rule": "paired diff CI includes 0",
             "ci_level": 0.95,
-            "precedence": ["TIE", "FRAGILE(observed flip)",
-                           "FRAGILE(margin<1)", "STABLE"],
+            "precedence": ["TIE", "STABLE(margin>1)",
+                           "FRAGILE(observed flip)", "UNDETERMINED"],
             "span_is_lower_bound": True,
         },
         "bootstrap_ci": {
@@ -641,11 +690,11 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
             "policy": "有效样本少于 2 条时区间不可估计并写空值，不据此判 TIE",
         },
         "paired_diff": {
-            "role": "diagnostic only",
+            "role": "tie_gate",
             "difference": "cer_fixed(model_b) - cer_fixed(model_a)",
             "resampling": "cluster-level paired bootstrap" if bootstrap_cluster_field else "sample-level paired bootstrap",
             "seed": bootstrap_seed,
-            "note": "仅用于诊断；verdict 仍按参考组各自区间是否重叠判定",
+            "note": "配对分差区间含 0 判 TIE；边际区间是否重叠只作诊断输出",
         },
         "long_text_fallback": {
             "trigger_threshold_product": edit_cell_limit,

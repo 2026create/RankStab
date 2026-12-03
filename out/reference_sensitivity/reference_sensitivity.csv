@@ -1,0 +1,19 @@
+pair,ref,gap,pair_span,margin,flips,label_no_ci
+ppocr-v6 / cnocr,P0,0.061626,0.024746,2.490381,0,STABLE
+cnocr / easyocr,P0,0.102019,0.073651,1.385162,0,STABLE
+easyocr / windows_ocr,P0,0.330731,0.364964,0.906202,2,FRAGILE
+ppocr-v6 / cnocr,P1,0.061479,0.024599,2.499286,0,STABLE
+cnocr / easyocr,P1,0.099166,0.070798,1.400683,0,STABLE
+easyocr / windows_ocr,P1,0.332261,0.366494,0.906593,2,FRAGILE
+ppocr-v6 / cnocr,P2,0.060718,0.023838,2.547137,0,STABLE
+cnocr / easyocr,P2,0.09697,0.068602,1.413509,0,STABLE
+easyocr / windows_ocr,P2,0.333394,0.367627,0.906881,2,FRAGILE
+ppocr-v6 / cnocr,P3,0.057658,0.020777,2.775035,0,STABLE
+cnocr / easyocr,P3,0.088869,0.060501,1.468877,0,STABLE
+easyocr / windows_ocr,P3,0.343803,0.378036,0.909445,2,FRAGILE
+ppocr-v6 / cnocr,P4,0.057295,0.020414,2.806609,0,STABLE
+cnocr / easyocr,P4,0.086491,0.058124,1.488057,0,STABLE
+easyocr / windows_ocr,P4,0.345714,0.379947,0.9099,2,FRAGILE
+ppocr-v6 / cnocr,P5,0.05745,0.02057,2.792941,0,STABLE
+cnocr / windows_ocr,P5,0.082618,0.414748,0.1992,0,UNDETERMINED
+windows_ocr / easyocr,P5,0.005862,0.471748,0.012426,16,FRAGILE

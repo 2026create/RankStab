@@ -396,33 +396,34 @@ def test_end_to_end():
                 n_models = len({r["model"] for r in csv.DictReader(fh)})
             eq("F2 相邻名次对数 = 模型数 - 1", len(vrows), n_models - 1)
 
-            # 判据的核心定理：margin >= 1 时协议不可能掀翻顺序。
-            # 证明：e(g) 相对 e(g0) 的偏移不超过 span；两者相向而行的最坏情形
-            #       要求 gap < span_a + span_b，即 margin < 1。故 margin>=1 ⟹ 不翻。
+            # 判据的核心命题：margin > 1 时协议不可能掀翻顺序。
+            # 证明：d(g) = gap + (δ_b − δ_a)，|δ_b − δ_a| ≤ pair_span < gap，
+            #       故 d(g) > 0。gap > pair_span 即 margin > 1。
             bad_bound = [(r["model_a"], r["model_b"], r["margin"])
                          for r in vrows
                          if r["margin"] != "inf"
-                         and float(r["margin"]) >= 1.0
+                         and float(r["margin"]) > 1.0
                          and int(r["flipped_groups"]) > 0]
-            ok("F3 margin>=1 的对在 18 组内不可能翻转（判据的数学核心）",
+            ok("F3 margin>1 的对在参与组内不可能翻转（命题一的推论）",
                not bad_bound, bad_bound)
 
-            # 逆否命题：观测到翻转的对必然 margin < 1。F3 与 F4 一起把判据夹死。
+            # 逆否命题：观测到翻转的对必然 margin <= 1。
             bad_flip = [(r["model_a"], r["model_b"], r["margin"], r["flipped_groups"])
                         for r in vrows
                         if int(r["flipped_groups"]) > 0
                         and r["margin"] != "inf"
-                        and not float(r["margin"]) < 1.0]
-            ok("F4 观测到翻转的对必然 margin<1（F3 的逆否）", not bad_flip, bad_flip)
+                        and not float(r["margin"]) <= 1.0]
+            ok("F4 观测到翻转的对必然 margin<=1（F3 的逆否）", not bad_flip, bad_flip)
 
-            eq("F5 判定值域封闭为三种",
-               {r["verdict"] for r in vrows} <= {"FRAGILE", "STABLE", "TIE"}, True)
+            eq("F5 判定值域封闭为四种",
+               {r["verdict"] for r in vrows}
+               <= {"FRAGILE", "STABLE", "TIE", "UNDETERMINED"}, True)
 
-            # TIE 与 CI 重叠必须严格等价 —— 否则「分不出胜负」就只是口头说法
-            mism = [(r["model_a"], r["model_b"], r["ci_overlap"], r["verdict"])
+            # TIE 与「配对分差区间含 0」必须严格等价 —— 边际区间重叠只作诊断
+            mism = [(r["model_a"], r["model_b"], r["paired_ci_includes_zero"], r["verdict"])
                     for r in vrows
-                    if (r["verdict"] == "TIE") != (r["ci_overlap"] == "1")]
-            ok("F6 TIE 当且仅当 bootstrap 区间重叠", not mism, mism)
+                    if (r["verdict"] == "TIE") != (r["paired_ci_includes_zero"] == "1")]
+            ok("F6 TIE 当且仅当配对分差区间含 0", not mism, mism)
 
             bad_gap = [(r["model_a"], r["model_b"], r["gap"]) for r in vrows
                        if float(r["gap"]) < -1e-12]
@@ -436,14 +437,38 @@ def test_end_to_end():
             ok("F8 stability.csv 含可信度摘要列",
                all(k in srows[0] for k in need), list(srows[0].keys()))
 
-            # 配对差值区间是**诊断量**：只要求列存在且上下界有序，
-            # 不要求它包含点估计（百分位区间不保证覆盖），更不能据此改判。
+            # 配对分差区间现在是 TIE 的判定依据；这里只校验列存在且上下界有序。
             pd_bad = [r for r in vrows
                       if r.get("paired_diff_lo", "") != ""
                       and float(r["paired_diff_lo"]) > float(r["paired_diff_hi"])]
             ok("F9 配对差值区间列存在且上下界有序",
                "paired_diff_lo" in vrows[0] and "paired_diff_hi" in vrows[0]
                and not pd_bad, pd_bad[:3])
+
+            # 两个界必须同时登记，且最坏界不得大于实测界（pair_span ≤ span_a+span_b）
+            bad_bounds = [(r["model_a"], r["model_b"], r["margin_worst"], r["margin"])
+                          for r in vrows
+                          if r.get("margin_worst", "") != ""
+                          and r["margin"] != "inf"
+                          and r["margin_worst"] != "inf"
+                          and float(r["margin_worst"]) > float(r["margin"]) + 1e-9]
+            ok("F10 最坏界不超过实测界（配对跨度不大于跨度之和）",
+               "margin_worst" in vrows[0] and "pair_span" in vrows[0]
+               and not bad_bounds, bad_bounds[:3])
+
+            # 四态必须与 margin / flipped 严格自洽，否则标签可以随便写
+            bad_state = []
+            for r in vrows:
+                m = None if r["margin"] == "inf" else float(r["margin"])
+                flips = int(r["flipped_groups"])
+                v = r["verdict"]
+                if v == "STABLE" and not (r["margin"] == "inf" or m > 1.0):
+                    bad_state.append((r["model_a"], r["model_b"], v, r["margin"]))
+                if v == "UNDETERMINED" and not (flips == 0 and m is not None and m <= 1.0):
+                    bad_state.append((r["model_a"], r["model_b"], v, r["margin"]))
+                if v == "FRAGILE" and flips == 0:
+                    bad_state.append((r["model_a"], r["model_b"], v, r["margin"]))
+            ok("F11 四态与 margin / flipped 自洽", not bad_state, bad_state[:3])
 
         # ---- G 组：长文本保护必须可见（SPEC v1.1 第 4.6 节）----
         # 实测背景：whole 口径下 18 条样本里有 6~7 条的乘积超过阈值，
