@@ -121,27 +121,22 @@ def build(res: Dict, out_path: str) -> str:
     ci_level = ref_group.get("level", levels[0])
     ci_rows = [r for r in res["scores"]
                if r["level"] == ci_level and r["seg_mode"] == ci_seg]
-    tied = []
-    for i in range(len(ci_rows)):
-        for j in range(i + 1, len(ci_rows)):
-            a, b = ci_rows[i], ci_rows[j]
-            # 区间不可估计时写空值，不能当成分数 0 参与比较。
-            if a["ci_hi"] == "" or b["ci_hi"] == "":
-                continue
-            if not (a["ci_hi"] < b["ci_lo"] or b["ci_hi"] < a["ci_lo"]):
-                tied.append((a["model"], b["model"]))
+    ties = [v for v in res.get("verdicts", []) if v.get("verdict") == "TIE"]
     unavailable = any(r["ci_lo"] == "" or r["ci_hi"] == "" for r in ci_rows)
-    if tied:
-        ci_summary = "参考组 %s/%s 下模型 %s 的置信区间重叠；重叠本身不等同于显著性检验。" % (
-            ci_seg, ci_level, "、".join("与".join(t) for t in tied[:3]))
+    if ties:
+        ci_summary = ("参考组 %s/%s 下相邻对 %s 的配对分差区间含 0，判 TIE；"
+                      "TIE 是规则标签，不是等效性检验。") % (
+            ci_seg, ci_level,
+            "、".join("%s/%s" % (v["model_a"], v["model_b"]) for v in ties[:3]))
         if unavailable:
             ci_summary += "部分模型区间不可估计。"
     elif unavailable:
-        ci_summary = "参考组 %s/%s 中存在不可估计的置信区间，无法判断所有模型区间是否重叠。" % (ci_seg, ci_level)
+        ci_summary = "参考组 %s/%s 中存在不可估计的置信区间，TIE 判定不成立。" % (ci_seg, ci_level)
     elif len(ci_rows) < 2:
-        ci_summary = "参考组 %s/%s 少于两个模型，无区间重叠比较。" % (ci_seg, ci_level)
+        ci_summary = "参考组 %s/%s 少于两个模型，无相邻对可判。" % (ci_seg, ci_level)
     else:
-        ci_summary = "参考组 %s/%s 下模型置信区间互不重叠；此描述不构成显著性检验。" % (ci_seg, ci_level)
+        ci_summary = ("参考组 %s/%s 下相邻对的配对分差区间均不含 0，未判 TIE；"
+                      "这不构成等效性检验。") % (ci_seg, ci_level)
 
     # ---- 稳定度表 ----
     stab_rows = []
