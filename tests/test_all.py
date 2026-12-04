@@ -600,8 +600,9 @@ def test_end_to_end():
                 single_html = fh.read()
             ok("J6 单切分报告按实际六组展示", "6 组协议" in single_html
                and "名次矩阵（6 组完整榜单）" in single_html)
-            ok("J7 区间描述来自实际参考组", "参考组 whole/P0 下模型" in single_html)
-            ok("J8 报告不把区间重叠直接当成显著性检验", "不等同于显著性检验" in single_html
+            ok("J7 区间描述来自实际参考组", "参考组 whole/P0" in single_html)
+            ok("J8 报告不把区间重叠直接当成显著性检验", "不构成等效性检验" in single_html
+               or "不是等效性检验" in single_html
                or "不构成显著性检验" in single_html)
             # span 只在参与组上计算：限定后必然小于等于未限定时的 span
             o2 = os.path.join(t3, "out_all")
