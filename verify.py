@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 
 # 断言总数下限。仅随新增断言上调，避免意外删减回归覆盖。
-MIN_ASSERTIONS = 145
+MIN_ASSERTIONS = 147
 
 # 流水线必须产出的文件，缺一不可（只看退出码不够，脚本可能静默半途而废）
 REQUIRED = ["scores.csv", "rank_matrix.csv", "stability.csv", "verdicts.csv",
