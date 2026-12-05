@@ -213,11 +213,69 @@ class VerdictOracleTests(unittest.TestCase):
         self.assertIn('--cluster-field', html)
         self.assertIn('--seed 20260921', html)
 
+    def test_empty_protocol_space_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'seg_modes'):
+            self.run_fixture(seg_modes=[])
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_cluster_field_rejects_invalid_values(self):
+        for value in (None, '', '  ', 1, True):
+            with self.subTest(value=value):
+                self.gt.joinpath('index.json').write_text(json.dumps([
+                    {'sample_id': 's1', 'document_id': value},
+                    {'sample_id': 's2', 'document_id': 'doc'}]), encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, '聚类字段'):
+                    self.run_fixture(bootstrap_cluster_field='document_id')
+                self.assertFalse((self.root / 'out').exists())
+
+    def test_missing_cluster_does_not_merge_with_named_document(self):
+        self.gt.joinpath('index.json').write_text(json.dumps([
+            {'sample_id': 's1'},
+            {'sample_id': 's2', 'document_id': 's1'}]), encoding='utf-8')
+        result = self.run_fixture(bootstrap_cluster_field='document_id')
+        self.assertEqual(result['meta']['bootstrap_n_units'], 2)
+
+    def test_paired_ci_upper_endpoint_zero_is_tie(self):
+        with patch.object(runner, 'bootstrap_diff_ci', return_value=(-1, 0)):
+            pair = self.run_fixture()['verdicts'][0]
+        self.assertEqual(pair['verdict'], 'TIE')
+        self.assertEqual(pair['flipped_groups'], 12)
+
+    def test_unavailable_ci_does_not_imply_tie(self):
+        with patch.object(runner, 'bootstrap_diff_ci', return_value=(None, None)):
+            pair = self.run_fixture()['verdicts'][0]
+        self.assertEqual(pair['verdict'], 'FRAGILE')
+
+    def test_reference_switch_reverses_pair_orientation(self):
+        result = self.run_fixture(ref_level='P5', seg_modes=['whole'])
+        pair = result['verdicts'][0]
+        self.assertEqual(pair['verdict'], 'FRAGILE')
+        self.assertEqual(pair['gap'], .5)
+        self.assertEqual(pair['pair_span'], 1)
+        self.assertEqual(pair['margin'], .5)
+        self.assertEqual(pair['flipped_groups'], 2)
+
     def test_edit_limit_is_checked_and_recorded(self):
         with self.assertRaises(ValueError):
             self.run_fixture(edit_cell_limit=0)
         result = self.run_fixture(edit_cell_limit=9)
         self.assertEqual(result['meta']['long_text_fallback']['trigger_threshold_product'], 9)
+
+    def test_bom_prefixed_utf8_inputs_are_accepted(self):
+        # Windows 记事本 / PowerShell Set-Content 写出的 UTF-8 常带 BOM。
+        # 带 BOM 的真值索引与文本必须能正常导入，且 BOM 不能混进字符数。
+        self.gt.joinpath('index.json').write_text(
+            json.dumps([{'sample_id': 's1'}, {'sample_id': 's2'}], ensure_ascii=False),
+            encoding='utf-8-sig')
+        for sample in ('s1', 's2'):
+            self.gt.joinpath(sample + '.md').write_text('AB', encoding='utf-8-sig')
+        entries = runner.load_gt(str(self.gt))
+        self.assertEqual([e['_ref_md'] for e in entries], ['AB', 'AB'])
+        result = self.run_fixture()
+        scores = {(r['level'], r['model']): r['cer_fixed'] for r in result['scores']
+                  if r['seg_mode'] == 'whole'}
+        self.assertEqual(scores['P0', 'model_b'], 1)
+        self.assertEqual(scores['P2', 'model_b'], 0)
 
 
 if __name__ == '__main__':

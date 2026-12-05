@@ -108,8 +108,17 @@ def load_gt(gt_dir: str) -> List[Dict]:
         raise FileNotFoundError(
             "缺少 %s。真值索引格式见 SPEC.md 第 3 节。" % idx_path
         )
-    with open(idx_path, "r", encoding="utf-8") as f:
-        entries = json.load(f)
+    # utf-8-sig：无 BOM 的普通 UTF-8 读取结果不变，带 BOM 的（Windows 记事本、
+    # PowerShell Set-Content 的常见输出）去掉 BOM 后再解析，避免导入即崩。
+    with open(idx_path, "r", encoding="utf-8-sig") as f:
+        try:
+            entries = json.load(f)
+        except json.JSONDecodeError as exc:
+            # 原始 JSONDecodeError 只给行列、不给文件名，第三方拿到时不知道改哪个文件
+            raise ValueError(
+                "真值索引不是合法 JSON：%s（第 %d 行第 %d 列：%s）。格式见 SPEC.md 第 3 节。"
+                % (idx_path, exc.lineno, exc.colno, exc.msg)
+            ) from exc
     if not isinstance(entries, list) or not entries:
         raise ValueError("真值索引必须是非空数组：%s" % idx_path)
     seen = set()
@@ -125,7 +134,7 @@ def load_gt(gt_dir: str) -> List[Dict]:
         md = os.path.join(gt_dir, e["sample_id"] + ".md")
         if not os.path.exists(md):
             raise FileNotFoundError("样本 %s 缺少真值文件 %s" % (e["sample_id"], md))
-        with open(md, "r", encoding="utf-8") as f:
+        with open(md, "r", encoding="utf-8-sig") as f:
             e["_ref_md"] = f.read()
     return entries
 
@@ -277,15 +286,10 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
         edit_cell_limit: int = 4_000_000) -> Dict:
     """跑协议空间重算。默认 3 种切分 × 6 档 = 18 组。
 
-    `seg_modes` 限定**本层适用的切分方式**。这不是可有可无的选项，而是分层评测的前提：
-
-      行级 OCR  ：只有 `whole` 适用 → 1 × 6 = 6 组
-      端到端解析：3 种都适用       → 3 × 6 = 18 组
-
-    为什么必须限定：`span`（协议能造成的分数抖动）是在所有参与组上算的。
-    实测教训——把段落口径一并算进去后，行级 OCR 的 `span` 被撑到 1.5 以上，
-    于是 `margin` 全部跌到 0.02 附近，**任何对比都退化为 TIE**，
-    判定失去了区分能力。限定之后判定才有意义。
+    `seg_modes` 限定参与比较的协议空间：只运行 `whole` 时为 6 组，
+    运行三种切分时为 18 组。切分须按目标任务事先声明；`para` 可能产生
+    对齐伪影，不能将其分数抬升直接解释为模型能力变化。
+    判定使用配对跨度 `pair_span`，两模型的共同漂移在相减后抵消。
 
     `ref_seg` / `ref_level` 指定「参考组」——名次、区间与判定都在该组下计算。
     参考组必须落在 `seg_modes` 之内。二者都记入 `meta.json`，不做运行时探测。
@@ -303,7 +307,7 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
                 "输出目录非空或不是目录：%s；本次评测未执行，"
                 "已有产物不代表本次成功。请换一个空目录，或显式加 --force 覆盖（覆盖会先清空该目录）。"
                 % out_dir)
-    requested_modes = list(seg_modes) if seg_modes else list(SEG_MODES)
+    requested_modes = list(SEG_MODES) if seg_modes is None else list(seg_modes)
     invalid_modes = [m for m in requested_modes if m not in SEG_MODES]
     if invalid_modes:
         raise ValueError("未知切分方式 %r，可选值为 %s" % (invalid_modes, ", ".join(SEG_MODES)))
@@ -322,7 +326,17 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
         raise ValueError('edit_cell_limit must be positive')
     gt = load_gt(gt_dir)
     sids = [e["sample_id"] for e in gt]
-    clusters = [str(entry.get(bootstrap_cluster_field, entry['sample_id'])) for entry in gt]
+    clusters = []
+    for entry in gt:
+        if bootstrap_cluster_field and bootstrap_cluster_field in entry:
+            cluster = entry[bootstrap_cluster_field]
+            if not isinstance(cluster, str) or not cluster.strip():
+                raise ValueError("样本 %s 的聚类字段 %s 必须为非空字符串" %
+                                 (entry['sample_id'], bootstrap_cluster_field))
+            clusters.append(('cluster', cluster))
+        else:
+            # 未知归属按独立页面处理，不能与恰好同名的已知文档合并。
+            clusters.append(('sample', entry['sample_id']))
     models = load_predictions(models_out, sids)
     if not models:
         raise RuntimeError("models_out 下没有任何模型目录，见 SPEC.md 第 3 节数据格式。")

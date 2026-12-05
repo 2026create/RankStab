@@ -17,7 +17,7 @@ nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-
 nav button{border:0;background:none;padding:16px 22px;font-size:16.5px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
 main{max-width:1680px;margin:0 auto;padding:34px 32px 70px}
-section{display:none}section.on{display:block}
+section{display:none;scroll-margin-top:70px}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 34px;margin-bottom:24px;box-shadow:0 1px 3px rgba(20,30,70,.04)}
 .card h2{font-size:22px;margin-bottom:18px}
 .card h3{font-size:18px;margin:18px 0 8px;color:var(--acc)}
@@ -28,9 +28,10 @@ section{display:none}section.on{display:block}
 .kpi b{display:block;font-size:38px;color:var(--acc);line-height:1.25}
 .kpi span{font-size:14.5px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:15.5px;margin:10px 0}
-th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{color:var(--mut);font-weight:600;background:#fafbfe}
-td.num{font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:normal;word-break:break-word}
+th{color:var(--mut);font-weight:600;background:#fafbfe;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.v td:first-child{white-space:nowrap;font-weight:600}
 .tag{display:inline-block;padding:3px 13px;border-radius:20px;font-size:14px;font-weight:600}
 .t-STABLE{background:#e6f6ef;color:var(--ok)}.t-FRAGILE{background:#fdeee0;color:var(--warn)}.t-TIE{background:#f0eaff;color:var(--tie)}.t-UNDETERMINED{background:#eeece6;color:#5b574d}
 .note{font-size:14.5px;color:var(--mut);margin-top:14px}
@@ -72,7 +73,7 @@ th.sort-desc::after{content:" ▼";color:var(--acc)}
 header{position:relative;overflow:hidden}
 header::after{content:"";position:absolute;right:-90px;top:-130px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(110,140,255,.5),transparent 62%);pointer-events:none}
 header .wrap{position:relative;z-index:1}
-#s-demo .card:first-child{border-top:4px solid var(--acc)}
+#s-try .card:first-child{border-top:4px solid var(--acc)}
 .steps{display:flex;gap:10px;margin:4px 0 18px}
 .steps .step{flex:1;background:#f6f8ff;border:1px solid var(--line);border-radius:10px;padding:11px 15px;font-size:13.5px;color:var(--mut)}
 .steps .step.on{color:var(--acc);border-color:var(--acc);background:#f0f4ff;font-weight:600}
@@ -84,7 +85,40 @@ textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 .btn:hover{filter:brightness(1.1)}
 .btn2{background:#fff;color:var(--acc);border:1.5px solid var(--acc);padding:12px 22px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
 #demoOut table{margin-top:14px}
+#demoOut{scroll-margin-top:80px}
 .warn{background:#fdeee0;color:#7c4a03;padding:12px 16px;border-radius:8px;font-size:14.5px;margin-top:14px}
+.btn2:disabled{opacity:.45;cursor:not-allowed}
+/* ===== v3 巡展演示版 ===== */
+header{padding:20px 32px}
+header h1{font-size:26px}
+header p{font-size:15px;margin-top:5px}
+header .chips{margin-top:10px}
+.chip{padding:4px 13px;font-size:13px}
+.navwrap{display:flex;align-items:center;gap:8px}
+#nav{flex:1;min-width:0}
+nav button{padding:13px 17px;font-size:15.5px}
+.tipbtn{white-space:nowrap;border:1.5px solid var(--line);background:#fff;color:var(--mut);border-radius:20px;padding:7px 13px;font-size:13px;cursor:pointer;margin-right:12px}
+.tipbtn.on{border-color:var(--warn);color:#7c4a03;background:#fff8e6}
+.tipbar{display:none;background:#fff8e6;border-top:1px solid #f3e3bd;padding:9px 20px;font-size:14px;color:#7c4a03;line-height:1.7}
+.tipbar.on{display:block}
+.snav{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 44px}
+.snav span{font-size:13.5px;color:var(--mut)}
+.snav button{padding:10px 22px;font-size:15px}
+.live{display:inline-block;background:#e6f6ef;color:#0d9463;border-radius:20px;padding:4px 14px;font-size:13.5px;font-weight:600}
+.fold{background:#fff;border:1px solid var(--line);border-radius:12px;margin:14px 0 0;padding:0 16px 8px}
+.fold>summary{cursor:pointer;padding:13px 0;font-size:14.5px;font-weight:600;color:var(--acc)}
+.grid.g4{grid-template-columns:repeat(4,1fr)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.flow .step{background:#f6f8ff;border:1px solid var(--line);border-radius:10px;padding:15px 18px;font-size:14.5px}
+.flow .step b{display:block;color:var(--acc);margin-bottom:5px}
+@media(max-width:900px){
+ header{padding:18px 16px}header h1{font-size:22px}header p{font-size:14.5px}
+ main{padding:20px 12px 50px}.card{padding:20px 16px}
+ .g2,.g3,.grid.g4,.flow{grid-template-columns:1fr}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ nav button{padding:13px 12px;font-size:14.5px}
+ .snav span{display:none}
+}
 </style>
 </head>
 <body>
@@ -92,43 +126,42 @@ textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
   <h1>RankStab · 榜单名次可信度检测</h1>
   <p>教育科研场景 · 在采信一个 AI 模型榜单之前，先检测「这个名次站不站得住」</p>
   <div class="chips">
-    <span class="chip">四套本地配置 · 评分前先审计输入</span>
-    <span class="chip">35 个榜单模型名次间距分析</span>
-    <span class="chip">当前主判定 · 200 页公开文档 × 4 套配置 × 18 组协议</span>
-    <span class="chip">纯 CPU · 一键复现</span>
+    <span class="chip">巡展现场演示版</span>
+    <span class="chip">第一站可亲手试用</span>
+    <span class="chip">纯本地 · 断网可开 · 不上传</span>
+    <span class="chip">七站动线：试用 → 问题 → 方法 → 结果 → 验证 → 过程 → 边界</span>
   </div>
 </div></header>
-<nav><div class="wrap" id="nav"></div></nav>
+<nav><div class="wrap navwrap"><div id="nav"></div><button id="tipToggle" class="tipbtn" title="显示/隐藏讲稿提示（快捷键 P）">讲解要点 P</button></div>
+<div id="tipbar" class="tipbar"></div></nav>
 <main>
-<div class="card"><h2>当前国赛主判定 · 2026-11-27 输入审计修订</h2><p>OmniDocBench 200 页中文文档，四套本地配置：PP-OCR v6、CnOCR、EasyOCR、Windows OCR。3 种切分 × P0–P5 共 <b>18 组</b>，参考组 whole/P0，bootstrap 2000 次按 167 个文档/页面单元重采样。参考组三个相邻名次对：<b>STABLE 2 对、FRAGILE 1 对、TIE 0 对</b>；前两对 margin 2.490 / 1.385，18 组内未翻转；唯一逆序来自 EasyOCR / Windows OCR 的 P5 换位，合计 2 个「模型对 × 协议组」。结论限于本次样本与协议。</p><div class="warn"><b>两套公开输出已移出主判定。</b>输入审计发现：Docling 在 142 页简中上 0 页可用（6 页空、136 页非空但零汉字）；Tensorlake 总输出约为真值的 2.66 倍，70 页超过真值两倍。旧六配置的 2 对逆序、8 条记录全部涉及 Docling，因此只保留为历史对照。</div><p class="note">本页面其余页签展示历史的 108 条合成探针与 22 条截图（行级层 6 组口径），与 200 页主判定分层展示、不混算。完整 50 页历史回归集另行保存。</p></div>
-<section id="s-demo" class="on">
+<section id="s-try" class="on">
  <div class="card">
- <h2>🧪 在线检测：粘贴两段文字，亲眼看协议怎么改变分数</h2>
+ <h2>现场试一试：60 秒看懂「规则怎么改写分数」</h2>
  <div class="steps">
   <div class="step on">① 输入两段文字</div>
   <div class="step">② 点「运行检测」</div>
   <div class="step">③ 对照六档分数变化</div>
  </div>
- <p>左边填<b>标准答案</b>，右边填<b>模型输出</b>，点「运行检测」。工具会在 6 档协议下分别计算字符误差率——<b>同一对文本，换一套评分规则，分数就不一样</b>。</p>
-  <div class="hl"><b>这一页测的是什么：</b>它演示的是可信度检测的<b>原理地基</b>——评分规则本身就能改写同一对文本的误差率。正因为规则能这样改写分数，榜单名次才需要做可信度检验。<b>实测配置的名次可信度判定（STABLE / FRAGILE / TIE）在「名次判定」页签</b>——那才是本工具的最终产出，本页是它的单样本体验版。</div>
+ <p>左边填<b>标准答案</b>，右边填<b>模型输出</b>，点「运行检测」。工具会在 6 档协议下分别计算字符误差率——<b>同一对文本，换一套评分规则，分数就不一样</b>。<b>欢迎评委换成自己手边的文字，全程在本机浏览器计算。</b></p>
+  <div class="hl"><b>看完这页你会明白：</b>同一个模型、同一段文字，只因为评分规则（全角半角、标点、繁简、空格）不同，误差率就能差出好几倍——<b>所以名次不能只信一个分数</b>。真正的产出在「结果」站：每一对相邻名次一个结论。</div>
   <div class="grid g2">
    <div><h3>标准答案（GT）</h3><textarea id="gt" rows="8" placeholder="粘贴标准答案文本…"></textarea></div>
    <div><h3>模型输出（Pred）</h3><textarea id="pd" rows="8" placeholder="粘贴模型识别出的文本…"></textarea></div>
   </div>
-  <p style="margin-top:14px"><button class="btn" id="run">▶ 运行检测</button>　<button class="btn2" id="fill">填入示例</button></p>
+  <p style="margin-top:14px"><button class="btn" id="run">▶ 运行检测</button>　<button class="btn2" id="fill">填入示例</button>　<button class="btn2" id="dl" disabled>⬇ 导出结果 CSV</button>　<span id="live" class="live" style="display:none"></span></p>
   <div id="demoOut"></div>
-  <p class="note"><b>两段文字从哪来</b>：左边 = <b>你人工抄写</b>某张图上的文字（照抄原文，全角就写全角、原文错字也不修正——修正了等于给标准答案注水）；右边 = 用任意 OCR 工具识别<b>同一张图</b>的结果（微信截图「提取文字」、手机自带识别都可以）。项目内已附带 130 组现成的 GT / 引擎输出（见仓库 data/probe108/ 与 data/real22/）。本页面内置的繁简映射为演示简表，完整 3751 对随仓库开源；批量评测请使用仓库命令行工具。</p>
+  <p class="note"><b>想用自己的材料</b>：左边 = <b>你人工抄写</b>某张图上的文字（照抄原文，全角就写全角、原文错字也不修正——修正了等于给标准答案注水）；右边 = 用任意 OCR 工具识别<b>同一张图</b>的结果（微信截图「提取文字」、手机自带识别都可以）。项目内已附带 130 组现成的 GT / 引擎输出（见仓库 data/probe108/ 与 data/real22/）。本页内置的繁简映射为 24 字演示简表，完整 3751 对随仓库开源；批量评测请使用仓库命令行工具。</p>
  </div>
 </section>
-<section id="s-home"></section>
-<section id="s-verdict"></section>
-<section id="s-lab"></section>
-<section id="s-curve"></section>
-<section id="s-real"></section>
-<section id="s-board"></section>
-<section id="s-how"></section>
+<section id="s-problem"></section>
+<section id="s-method"></section>
+<section id="s-result"></section>
+<section id="s-verify"></section>
+<section id="s-process"></section>
+<section id="s-boundary"></section>
 </main>
-<footer>RankStab · 锐思队 · 教育科研场景 ｜ <a href="https://github.com/2026create/RankStab" target="_blank">GitHub 开源仓库</a> ｜ Apache-2.0 ｜ 对同一批模型输出重算评分（完整协议空间 3 切分 × 6 档 = 18 组，历史行级层结果 6 组），检验名次是否站得住</footer>
+<footer>RankStab · 锐思队 · 教育科研场景 ｜ 演示页 v2.0 巡展版 · 数据快照 2026-12-04（validation200_local4） ｜ <a href="https://github.com/2026create/RankStab" target="_blank">GitHub 开源仓库</a> ｜ Apache-2.0 ｜ 对同一批模型输出重算评分（完整协议空间 3 切分 × 6 档 = 18 组，历史行级层结果 6 组），检验名次是否站得住</footer>
 <script>
 /* 200 页 / 四套本地配置 / 18 组主判定（参考组 whole/P0，bootstrap 2000，cluster 167 单元） */
 const MAIN={ref:'whole / P0',pairs:[
@@ -222,7 +255,7 @@ board:{
   {r:34,m:"POINTS-Reader",t:"专用模型",s:"3B",o:83.37,g:4.93},
   {r:35,m:"Marker",t:"流水线工具",s:"—",o:78.44,g:null}]}
 };
-const TABS=[["s-demo","在线检测"],["s-home","概览"],["s-verdict","名次判定"],["s-lab","判定实验室"],["s-curve","宽容度曲线"],["s-real","真实数据"],["s-board","上游 35 模型"],["s-how","方法与复现"]];
+const STATIONS=[["s-try","现场试用","60 秒","请评委亲手贴一段文字：同一个模型，换一套评分规则，分数就变了——这是全部结论的起点。"],["s-problem","问题","30 秒","榜单只给一套规则下的名次。上游 35 个模型反算，相邻最小 0.030 分；评分规则却埋在代码里。"],["s-method","方法","40 秒","固定输入，只改规则：3 种切分 × 6 档归一化 = 18 组。P1/P5 会改长度，所以分母固定用 P0。"],["s-result","结果","45 秒","三对里两对 STABLE、一对 FRAGILE。差距最大的一对反而最不稳，P5 实测翻转 0.0059。"],["s-verify","现场验证","45 秒","阈值拖到 0.9，已翻转的会被误判成稳定；拖回 1.0 与 verdicts.csv 一致。1.0 不是凑的。"],["s-process","开发过程","30 秒","判据改了四次，每次都有触发缺陷、修复和验证；42 次提交、15 条决策、16 组回退快照。"],["s-boundary","边界与复现","20 秒","结论只对本批 200 页和 18 组成立；一条命令可复算，不承诺没测过的数据和规则。"]];
 const VC={STABLE:"t-STABLE",FRAGILE:"t-FRAGILE",TIE:"t-TIE",UNDETERMINED:"t-UNDETERMINED"};
 function tag(v){return '<span class="tag '+(VC[v]||"t-UNDETERMINED")+'">'+v+'</span>'}
 function pairTable(p){return '<table><tr><th>名次</th><th>名次对</th><th>分数 A</th><th>分数 B</th><th>gap 差距</th><th>配对跨度</th><th>margin</th><th>最坏界（参考）</th><th>翻转组</th><th>判定</th></tr>'+
@@ -232,35 +265,74 @@ function pairOld(p){return '<table><tr><th>名次</th><th>名次对</th><th>分�
  p.pairs.map(r=>'<tr><td>'+r.rank+'</td><td>'+r.a+'<br><span style="color:#69718a">vs '+r.b+'</span></td><td class="num">'+r.ca.toFixed(4)+'</td><td class="num">'+r.cb.toFixed(4)+'</td><td class="num">'+r.gap.toFixed(4)+'</td><td class="num">'+r.span.toFixed(4)+'</td><td class="num"><b>'+r.margin.toFixed(3)+'</b></td><td class="num">'+r.flip+'</td><td class="num">'+(r.ci?"是":"否")+'</td><td>'+tag(r.v)+'</td></tr>').join("")+"</table>"}
 function modelTable(p){return '<table><tr><th>模型</th><th>名次</th><th>位移</th><th>误差率</th><th>95% 置信区间</th><th>margin</th></tr>'+
  p.models.map(r=>'<tr><td>'+r.m+'</td><td>'+r.rank+'</td><td class="num">'+r.shift+'</td><td class="num">'+r.cer.toFixed(4)+'</td><td class="num">['+r.lo.toFixed(4)+', '+r.hi.toFixed(4)+']</td><td class="num">'+r.margin.toFixed(3)+'</td></tr>').join("")+"</table>"}
-document.getElementById("s-home").innerHTML=
-'<div class="grid g2">'+
-'<div class="kpi"><b>18</b><span>完整协议空间：6 档 × 3 切分，主实验全部跑满</span></div>'+
+(function(){
+const b=D.board;
+const boardRows=b.rows.map(r=>{const g=r.g==null?"—":r.g.toFixed(2);const hot=r.g!=null&&r.g<0.1;return '<tr><td>'+r.r+'</td><td>'+r.m+'</td><td>'+r.t+'</td><td class="num">'+r.s+'</td><td class="num">'+r.o.toFixed(2)+'</td><td class="num"'+(hot?' style="color:#dc2626;font-weight:700"':'')+'>'+g+'</td></tr>';}).join("");
+const themeRows=D.themes.map(t=>'<tr><td>'+t.t+'</td><td class="num">'+t.a.toFixed(4)+'</td><td class="num">'+t.b.toFixed(4)+'</td><td class="num">'+Math.abs(t.a-t.b).toFixed(4)+'</td></tr>').join("");
+document.getElementById("s-problem").innerHTML=
+'<div class="card"><h2>问题：榜单只给你一个名次，但这个名次是「评分规则」的产物</h2>'+
+'<p>文档解析榜单会写清数据条件和模型条件，但<b>评分口径埋在评测代码里</b>：怎么切分，空白、全半角、标点、繁简怎么归一，都会改分数。名次差多少才值得引用？</p>'+
+'<div class="grid g3" style="margin:16px 0">'+
+'<div class="kpi"><b>'+b.total+'</b><span>上游公开榜单模型，逐一反算总分，'+b.checked+' / '+b.total+' 与官方公式吻合</span></div>'+
+'<div class="kpi"><b>'+b.stat.min.toFixed(3)+'</b><span>百分制下相邻名次最小差距（分）</span></div>'+
+'<div class="kpi"><b>'+b.stat.lt01+' / '+b.stat.npairs+'</b><span>相邻名次差距不足 0.1 分的对数</span></div></div>'+
+'<div class="hl">第 3 名只领先 0.03 分，您会直接引用吗？<b>我们不给榜单再加一名，我们判断这个名次能不能引用。</b></div>'+
+'<details class="fold"><summary>展开：35 个模型的逐名间距（点表头可排序）</summary>'+
+'<table><tr><th>名次</th><th>模型</th><th>类型</th><th>参数量</th><th>总分</th><th>与下一名差距（分）</th></tr>'+boardRows+'</table>'+
+'<p class="note"><span style="color:#dc2626;font-weight:700">红色</span> = 差距不足 0.1 分。统计：最小 '+b.stat.min.toFixed(3)+'，中位 '+b.stat.med.toFixed(3)+'，最大 '+b.stat.max.toFixed(3)+'；&lt; 0.1 分的 '+b.stat.lt01+' 组，&lt; 0.5 分的 '+b.stat.lt05+' 组（共 '+b.stat.npairs+' 组）。<b>本表只做名次间距分析，不做稳定度判定</b>——榜单只公布聚合分，拿不到逐页输出。</p></details></div>'+
+'<div class="card"><h2>反例：口径与模型范式不匹配时，评测器不报错，安静地给出荒谬排名</h2>'+
+'<p class="note">历史 108 条探针层的全协议空间（18 组混算，参考组 '+D.full.ref+'；旧口径，仅作对照）。</p>'+pairOld(D.full)+
+'<div class="hl">18 组混算口径下，<b>验证码识别模型 ddddocr 排到了第 1 名</b>（0.99 vs 1.82）。机制：行级模型「写得多但结构对不上」被判大量错误，写得极少的模型反而占便宜。<b>工具必须能拦住这种输入。</b></div></div>'+
+'<div class="card"><h2>聚合数字还会掩盖领域结构：108 条探针按 9 类主题切片</h2>'+
+'<p>整体差距 0.028，但按主题切开后：</p>'+
+'<table><tr><th>文档类型</th><th>rapidocr_v6</th><th>rapidocr_v3</th><th>差距</th></tr>'+themeRows+'</table>'+
+'<div class="hl">繁体上差 <b>0.147</b>（5.3 倍），emoji 上只差 0.002 且<b>方向相反</b>。<b>总分没有呈现这些差异</b>，所以只报一个总分不够。本次对照组 baseline 抖动为 0.045——这一观察仅适用于本批样本与协议。</div></div>';
+document.getElementById("s-method").innerHTML=
+'<div class="card"><h2>方法：固定输入，只改规则</h2>'+
+'<div class="grid g4" style="margin:14px 0">'+
+'<div class="kpi"><b>200</b><span>页中文文档（OmniDocBench 子集）</span></div>'+
 '<div class="kpi"><b>4</b><span>套本地配置进入主判定；另 2 套公开输出只作输入审计</span></div>'+
-'<div class="kpi"><b>200</b><span>页 OmniDocBench 中文文档；另有 50 页历史回归集</span></div>'+
-'<div class="kpi"><b>35</b><span>上游榜单模型完成名次间距分析（非稳定度判定）</span></div></div>'+
-'<div class="card"><h2>这个工具解决什么问题</h2>'+
-'<p style="font-size:14px">文档解析榜单按「谁错得少谁第一」排名。但「错一个字」没有统一定义：全角还是半角、繁体还是简体、中文逗号还是英文逗号、有没有缩进——这些规定合起来叫<b>评测协议</b>，不同评测实现可能采用不同规则，本工具量测<b>改动规则后的分数与名次变化</b>。</p>'+
-'<div class="hl"><b>三条事实（均有一手证据）</b>：① 上游榜单 v1.5→v1.6，同名模型条目的分数 92.98 → 95.69，<b>仅凭榜单不能确认模型或其他条件未变</b>；② 同一份内容仅因输出格式不同，误差在 <b>0.0 与 1.0 之间跳变</b>；③ 榜单相邻名次最小差距 <b>0.030 分</b>，34 组里 7 组 &lt; 0.1 分。</div></div>'+
-'<div class="card"><h2>怎么检测</h2><p style="font-size:14px">把评测协议从写死的常量变成<b>可调节的旋钮</b>，对<b>同一批模型输出</b>按 3 种切分 × 6 档共 <b>18 组</b>重算。因为输入完全不变，分数的任何变化<b>只能来自评分规则</b>——这就是变量隔离。然后按判据给每个相邻名次打标签：</p>'+
-'<div class="grid g2" style="margin-top:12px">'+
-'<div class="kpi"><b style="color:#0d9463">STABLE</b><span>margin 严格大于 1：已测 18 组内名次不翻转（充分条件成立）</span></div>'+
-'<div class="kpi"><b style="color:#d97706">FRAGILE</b><span>已观测到逆序：这批协议里名次真的翻过</span></div>'+
-'<div class="kpi"><b style="color:#8b5cf6">TIE</b><span>配对分差区间含 0：这批数据分不出胜负，不是证明相等</span></div>'+
-'<div class="kpi"><b style="color:#5b574d">UNDETERMINED</b><span>能区分，但没证到稳、也没看到翻：不硬说</span></div></div>'+
-'<p class="note">margin = 名次差(gap) ÷ 配对跨度。配对跨度 = 18 组里「两名分差偏离参考组 gap」的最大绝对值，两模型的共同漂移在相减时抵消。另一个量「最坏界」= gap ÷ 两模型极差之和，无条件下成立但极保守，只作参考。</p></div>'+
-'<div class="card"><h2>核心结论</h2>'+
-modelTable(MAIN)+
-'<div class="hl">200 页主判定里 ppocr-v6 仍排第一（参考组 CER 0.4032），它和 cnocr 的差距是配对跨度的 <b>2.5 倍</b>，18 组内没翻过，判 <b>STABLE</b>；cnocr 与 easyocr 同理（1.39 倍），也判 STABLE。easyocr / windows_ocr 这一对差距看着最大（0.3307），但 Windows 对规则的反应也最大，配对跨度 0.365，18 组内出现 <b>2 组 P5 逆序</b>，判 FRAGILE。<b>差距大不等于名次稳，要看规则是否同时改变两者的相对位置。</b></div></div>';
+'<div class="kpi"><b>18</b><span>组协议 = 3 种切分 × 6 档归一化</span></div>'+
+'<div class="kpi"><b>167</b><span>个文档/页面单元，bootstrap 2000 次</span></div></div>'+
+'<div class="flow">'+
+'<div class="step"><b>固定</b>200 页真值 + 4 套本地 OCR 输出；之后不再动。</div>'+
+'<div class="step"><b>改变</b>3 种切分 × 6 档归一化 = 18 组；同一批输出，只换评分规则。</div>'+
+'<div class="step"><b>判定</b>每对相邻名次算 margin = 名次差 ÷ 配对跨度，给一个标签。</div></div>'+
+'<div class="hl"><b>为什么分母要固定：</b>P1 折叠空白、P5 繁转简并删汉字间空格，都会改变文本长度。若分母跟着变，放宽规则分数反而可能变差。<b>固定分母口径 cer_fixed：分母恒用 P0 下的参考文本长度</b>，把「规则改动」和「文本变短」分开（比对与对齐仍会改变分数，故不保证单调）。</div></div>'+
+'<div class="card"><h2>六档归一化协议（P0 最严 → P5 最宽，逐档追加规则）</h2>'+
+'<table><tr><th>档</th><th>名称</th><th>追加规则</th></tr>'+
+'<tr><td>P0</td><td>字面严格</td><td>仅去除首尾空白</td></tr>'+
+'<tr><td>P1</td><td>空白宽容</td><td>连续空白折叠为单空格（<b>长度型</b>）</td></tr>'+
+'<tr><td>P2</td><td>大小写宽容</td><td>英文大小写不敏感</td></tr>'+
+'<tr><td>P3</td><td>宽度宽容</td><td>全角字母/数字/符号 → 半角</td></tr>'+
+'<tr><td>P4</td><td>标点宽容</td><td>中英标点归一（25 条 1:1 映射）</td></tr>'+
+'<tr><td>P5</td><td>字形宽容</td><td>繁体 → 简体；删除 CJK 字符间空格</td></tr></table>'+
+'<p class="note">规则分两类：<b>映射型</b>（P2/P3/P4，长度不变）与<b>长度型</b>（P1/P5，改变长度）。18 组 = 3 种切分（whole 整页 / para 段落 / para_merge 段落合并）× 6 档。协议空间是<b>有限枚举</b>，不是所有可能规则；结论只对已测 18 组成立。</p></div>'+
+'<div class="card"><h2>判据：四步读出一对名次的结论</h2>'+
+'<div class="flow">'+
+'<div class="step"><b>① 先看配对区间</b>两名分差的 95% 区间含 0 → TIE：这批数据分不出先后。</div>'+
+'<div class="step"><b>② 再看 margin</b>margin 严格大于 1 → STABLE：18 组内翻不过来。</div>'+
+'<div class="step"><b>③ 再看实测逆序</b>有任何一组真的反了 → FRAGILE：引用必须写条件。</div></div>'+
+'<p class="note">④ 都不满足 → UNDETERMINED：能区分，但既没证到稳、也没看到翻，不硬下结论。margin = 名次差(gap) ÷ 配对跨度；配对跨度 = 18 组里「两名分差偏离参考组 gap」的最大绝对值，共同漂移在相减时抵消。另设「最坏界」= gap ÷ 两模型极差之和，无条件下成立但极保守，只作参考。</p></div>'+
+'<div class="card"><h2>结论只有四种</h2><div class="grid g2">'+
+'<div class="kpi"><b style="color:#0d9463">STABLE</b><span>换遍已测的规则，名次没翻过，差距也够大 → 可以引用</span></div>'+
+'<div class="kpi"><b style="color:#d97706">FRAGILE</b><span>已经实测翻过（哪怕只有 2 组规则）→ 引用时必须写条件</span></div>'+
+'<div class="kpi"><b style="color:#8b5cf6">TIE</b><span>这批数据分不出先后 → 不要说谁更好</span></div>'+
+'<div class="kpi"><b style="color:#5b574d">UNDETERMINED</b><span>能区分，但既没证到稳、也没看到翻 → 不硬下结论</span></div></div>'+
+'<p class="note">TIE 不等于等效；FRAGILE 只在真有逆序时出现；STABLE 只对已测 18 组成立，不外推到没测过的数据或规则。</p></div>';
+})();
 
-document.getElementById("s-verdict").innerHTML=
-'<div class="card"><h2>如何读这张判定表（3 步）</h2><div class="howto">'+
-'<div class="step"><b>① 看 margin</b>margin = 名次差距(gap) ÷ 配对跨度。配对跨度是 18 组里两名分差偏离参考组 gap 的最大幅度。margin 严格大于 1，才说明已测协议内翻不过来。</div>'+
-'<div class="step"><b>② 对判据</b>先看配对分差区间是否含 0（含 0 判 TIE）；不含 0 再看 margin 是否大于 1（判 STABLE）；然后看有没有实测逆序（判 FRAGILE）；都不满足判 UNDETERMINED。</div>'+
-'<div class="step"><b>③ 别误读</b>TIE 是「这批数据分不出」，不是「两者一样」；FRAGILE 只在真有逆序时出现；STABLE 只对已测 18 组成立，不外推。</div></div></div>'+
-'<div class="card"><h2>名次可信度判定 —— 200 页主判定（18 组口径）</h2><p class="note">参考组：'+MAIN.ref+'，bootstrap 2000 次，按 167 个文档/页面单元重采样。4 套本地配置按参考排名组成 3 个相邻名次对（N−1）。</p>'+pairTable(MAIN)+modelTable(MAIN)+'</div>'+
-'<div class="card"><h2>历史层：行级层（旧三态口径，仅作对照）</h2><p class="note">参考组：'+D.line.ref+'。这一层只采样整页切分，用的是旧判据（分母为跨度之和、三态标签），只作「少采一个自变量会怎样」的对照，不与上面的主判定混算。</p>'+pairOld(D.line)+'</div>'+
-'<div class="card"><h2>反例：口径不匹配时，评测器会安静地给出荒谬排名</h2><p class="note">历史 108 条探针层的全协议空间（18 组混算，参考组 '+D.full.ref+'；旧口径）。</p>'+pairOld(D.full)+
-'<div class="hl">在 18 组混算口径下，<b>验证码识别模型 ddddocr 排到了第 1 名</b>（0.99 vs 1.82）。机制：那种切分下，行级模型「写得多但结构对不上」被判大量错误；而写得极少的模型反而占便宜。<b>口径与模型范式不匹配时，评测器不报错、不警告。</b></div></div>';
+document.getElementById("s-result").innerHTML=
+'<div class="card"><h2>结果：三对相邻名次，两对站得住，一对已经翻过</h2>'+
+'<div class="grid g3" style="margin:14px 0">'+
+'<div class="kpi"><b style="color:#0d9463">2</b><span>STABLE：18 组内没翻过，差距够大</span></div>'+
+'<div class="kpi"><b style="color:#d97706">1</b><span>FRAGILE：实测翻转 2 组</span></div>'+
+'<div class="kpi"><b>0 / 0</b><span>TIE / UNDETERMINED</span></div></div>'+
+'<p class="note">参考组：'+MAIN.ref+'，bootstrap 2000 次，按 167 个文档/页面单元重采样。4 套本地配置按参考排名组成 3 个相邻名次对（N−1）。</p>'+pairTable(MAIN)+modelTable(MAIN)+
+'<div class="hl">ppocr-v6 与 cnocr 的差距是配对跨度的 <b>2.5 倍</b>，18 组内没翻过，判 <b>STABLE</b>；cnocr 与 easyocr 同理（1.39 倍）。easyocr / windows_ocr 差距最大（0.3307），但 Windows 对规则的反应也最大，配对跨度 0.365，P5 出现 2 组逆序，判 FRAGILE。<b>差距大不等于名次稳。</b></div>'+
+'<details class="fold"><summary>展开：历史行级层（旧三态口径，仅作对照，不与主判定混算）</summary><p class="note">参考组：'+D.line.ref+'。这一层只采样整页切分，用的是旧判据（分母为跨度之和、三态标签），只作「少采一个自变量会怎样」的对照。</p>'+pairOld(D.line)+'</details></div>'+
+'<div id="curveBox"></div>'+
+'<div id="realBox"></div>';
 
 (function(){
 const W=960,H=300,L=64,B=40,T=18,R=18;
@@ -277,65 +349,52 @@ d.rows.forEach((r,i)=>{const pts=r.v.map((v,k)=>x(k)+","+y(v)).join(" ");
  g+='<polyline points="'+pts+'" fill="none" stroke="'+col[i]+'" stroke-width="2.2"/>';
  r.v.forEach((v,k)=>{g+='<circle cx="'+x(k)+'" cy="'+y(v)+'" r="4" fill="'+col[i]+'"/>';});});
 g+='</svg>';
-document.getElementById("s-curve").innerHTML=
+document.getElementById("curveBox").innerHTML=
 '<div class="card"><h2>宽容度曲线：200 页主判定，四套本地配置在 P0–P5 的走势</h2>'+
 '<div class="legend">'+d.rows.map((r,i)=>'<span><i class="dot" style="background:'+col[i]+'"></i>'+r.m+'</span>').join("")+'</div>'+g+
 '<div class="hl">四套本地配置里只有 <b>windows_ocr 在 P5 断崖</b>（0.8766 → 0.5132，降 0.3844）：它的中文输出在字间插空格，P5「删除 CJK 字符间空格」直接改变对齐。其余三套 P0→P5 总降幅都只有 <b>0.030–0.048</b>。<b>「分数对协议敏感」不是普遍规律，取决于输出形态。</b></div>'+
 '<div class="hl">曲线平坦不等于名次稳：同一模型在三种切分下的分数极差（span）可达 <b>0.69–0.71</b>，但其中大部分是三种切分把两个模型一起抬高，配对后抵消；真正决定名次的是<b>两名分差自己的波动</b>（配对跨度 0.025–0.365）。所以主实验必须跑满 18 组，判据才敢下结论。</div></div>';
 })();
 
-document.getElementById("s-real").innerHTML=
-'<div class="card"><h2>历史层：真实截图上的判定（22 条，真值约 1.13 万字）</h2>'+
-'<p class="note">真值由人工逐字对照原图校对，纪律：照抄所见（全角就写全角）、原文错字不修正（否则等于给标准答案注水）。本层 rapidocr_v3 采用「起草偏倚对照」输出（仓库 data/real22/models_out/rapidocr_v3_起草偏倚对照），表中简写为 rapidocr_v3。</p>'+
+document.getElementById("realBox").innerHTML=
+'<div class="card"><h2>真实截图复验：22 条（历史层，仅作对照）</h2>'+
+'<p class="note">参考组：'+D.real.ref+'，真值约 1.13 万字，由人工逐字对照原图校对，纪律：照抄所见（全角就写全角）、原文错字不修正（否则等于给标准答案注水）。本层 rapidocr_v3 采用「起草偏倚对照」输出（仓库 data/real22/models_out/rapidocr_v3_起草偏倚对照），表中简写为 rapidocr_v3。</p>'+
 pairOld(D.real)+modelTable(D.real)+
-'<div class="hl">真实数据为 22 条，v6 的区间为 [0.061, 0.237]；v6 与 v3 这一相邻对因参考组区间重叠标为 <b>TIE</b>。这是<b>规则标签，不是显著性或等效检验</b>，不能将区间宽度唯一归因于样本量。领域外对照与上一配置的相邻对标为 STABLE。</div></div>'+
-'<div class="card"><h2>切片分析：聚合数字掩盖了差距的领域结构（合成探针层 108 条，按 9 类主题切片）</h2>'+
-'<table><tr><th>文档类型</th><th>rapidocr_v6</th><th>rapidocr_v3</th><th>差距</th></tr>'+
-D.themes.map(t=>'<tr><td>'+t.t+'</td><td class="num">'+t.a.toFixed(4)+'</td><td class="num">'+t.b.toFixed(4)+'</td><td class="num">'+Math.abs(t.a-t.b).toFixed(4)+'</td></tr>').join("")+'</table>'+
-'<div class="hl">整体差距 0.028 <b>不能完整描述切片差异</b>：在<b>繁体</b>上差 0.147（5.3 倍），在 <b>emoji</b> 上只差 0.002 且<b>方向相反</b>。总分没有呈现这些差异。本次对照组 baseline 的抖动为 0.045 —— <b>这一观察仅适用于本批样本与协议</b>，不能推断所有中文样本都对协议敏感。</div></div>';
+'<div class="hl">真实数据为 22 条，v6 的区间为 [0.061, 0.237]；v6 与 v3 这一相邻对因参考组区间重叠标为 <b>TIE</b>。这是<b>规则标签，不是显著性或等效检验</b>，不能将区间宽度唯一归因于样本量。领域外对照与上一配置的相邻对标为 STABLE。</div></div>';
 
-document.getElementById("s-how").innerHTML=
-'<div class="card"><h2>六档归一化协议（P0 最严 → P5 最宽，逐档追加规则）</h2>'+
-'<table><tr><th>档</th><th>名称</th><th>追加规则</th></tr>'+
-'<tr><td>P0</td><td>字面严格</td><td>仅去除首尾空白</td></tr>'+
-'<tr><td>P1</td><td>空白宽容</td><td>连续空白折叠为单空格（<b>长度型</b>）</td></tr>'+
-'<tr><td>P2</td><td>大小写宽容</td><td>英文大小写不敏感</td></tr>'+
-'<tr><td>P3</td><td>宽度宽容</td><td>全角字母/数字/符号 → 半角</td></tr>'+
-'<tr><td>P4</td><td>标点宽容</td><td>中英标点归一（25 条 1:1 映射）</td></tr>'+
-'<tr><td>P5</td><td>字形宽容</td><td>繁体 → 简体；删除 CJK 字符间空格</td></tr></table>'+
-'<div class="hl">规则分两类：<b>映射型</b>（P2/P3/P4，长度不变）与<b>长度型</b>（P1/P5，改变长度）。长度型会让「误差率的分母」变小，导致放宽规则分数反而变差。<b>解法是固定分母口径 cer_fixed：分母恒用 P0 下的参考文本长度</b>，使档位间差异不再包含「分母随归一化变化」这一项（比对与对齐仍会改变分数，故不保证单调）。</div></div>'+
+document.getElementById("s-process").innerHTML=
+'<div class="card"><h2>开发过程：四次判据修订，每次都是「触发缺陷 → 修改 → 验证」</h2>'+
+'<table class="v"><tr><th>版本</th><th>触发缺陷</th><th>修改</th><th>验证证据</th></tr>'+
+'<tr><td><b>v1.5</b></td><td>只看一张 CER 表，看不到协议敏感性</td><td>把评分协议变成旋钮：3 切分 × 6 档 = 18 组，逐对重算</td><td>18 组产物、配对差表</td></tr>'+
+'<tr><td><b>v1.6</b></td><td>旧分母 = 两模型跨度之和，上界只有 1/(spanA+spanB)；跨度之和大于 1 时，STABLE 按定义不可达</td><td>改用配对跨度作分母，只算分差偏离参考 gap 的幅度</td><td>margin 可解释；三对标签可复算</td></tr>'+
+'<tr><td><b>v1.7</b></td><td>公开输出不可比：Docling 在 142 页简中上 0 页可用（6 页空、136 页非空但零汉字）；Tensorlake 输出约为真值 2.66 倍</td><td>新增输入审计，两套输出移出主判定，只留作案例</td><td>输入审计报告；主判定只含 4 套本地配置</td></tr>'+
+'<tr><td><b>v1.8</b></td><td>TIE 误判、阈值等号语义含糊</td><td>四态标签 + 配对差区间 + margin 严格大于 1；新增 UNDETERMINED</td><td>80 对四态构造样例、4×4 混淆矩阵全中；147 条断言</td></tr></table>'+
+'<div class="hl">讲解口径：不讲「做了多久」，讲「发现了什么缺陷 → 怎么改 → 用什么证据证明改对了」。</div></div>'+
+'<div class="card"><h2>过程证据（可当场核对）</h2>'+
+'<div class="grid g3">'+
+'<div class="kpi"><b>4</b><span>次判据修订（v1.5 → v1.8），每次保留旧版本产物</span></div>'+
+'<div class="kpi"><b>42</b><span>次提交（2026-09-21 → 12-04）</span></div>'+
+'<div class="kpi"><b>15</b><span>条决策记录（D-001 – D-015）</span></div>'+
+'<div class="kpi"><b>16</b><span>组回退快照，改坏了可一键还原</span></div>'+
+'<div class="kpi"><b>147 / 86</b><span>条断言 / 项测试，0 失败</span></div>'+
+'<div class="kpi"><b>9</b><span>个产物的 SHA-256 与提交记录逐字节一致</span></div></div>'+
+'<p class="note"><b>独立性：</b>判据、代码、实验、文档与演示页由一人完成；4 套 OCR 均为上游调用，不称自研；上游榜单只读取公开分数并反算校验。过程记录与复算脚本随仓库提交，评委可当场抽查。</p></div>'+
+'<div class="card"><h2>验证机制：三道关，不靠「我说我跑过」</h2><div class="flow">'+
+'<div class="step"><b>① 测试</b><code>tests/run_suite.py</code>：147 条断言 / 86 项测试，覆盖协议归一化、判据四态、BOM 兼容、判据边界。</div>'+
+'<div class="step"><b>② 产物核对</b><code>verify.py</code>：重新计算 9 个产物的 SHA-256，与提交记录比对，必须逐字节一致。</div>'+
+'<div class="step"><b>③ 数字核对</b><code>check_main_numbers.py</code>：从产物 CSV 重算主口径表 60 项数字，0 失败才允许写进材料。</div></div></div>';
+document.getElementById("s-boundary").innerHTML=
 '<div class="card"><h2>一键复现（CPU 即可，无 GPU 依赖）</h2>'+
-'<pre>git clone https://github.com/2026create/RankStab.git\ncd RankStab\npython -m pip install -r requirements-test.txt\npython tests/run_suite.py    # 预期：147 断言 / 79 测试 / 0 失败\n# 200 页主判定复算（文本数据随仓库 data/validation200 分发，原图不入库）\npython tools/audit_inputs.py --gt data/validation200/gt --models data/validation200/models_out --out ./out/input_audit\npython run.py --gt data/validation200/gt --models data/validation200/models_out \\\n  --select-models ppocr-v6,cnocr,easyocr,windows_ocr \\\n  --ref-seg whole --boot 2000 --seed 20260921 \\\n  --cluster-field bootstrap_cluster --max-edit-cells 16000000 \\\n  --out ./out/validation200_local4</pre>'+
+'<pre>git clone https://github.com/2026create/RankStab.git\ncd RankStab\npython -m pip install -r requirements-test.txt\npython tests/run_suite.py    # 预期：147 断言 / 86 测试 / 0 失败\n# 200 页主判定复算（文本数据随仓库 data/validation200 分发，原图不入库）\npython tools/audit_inputs.py --gt data/validation200/gt --models data/validation200/models_out --out ./out/input_audit\npython run.py --gt data/validation200/gt --models data/validation200/models_out \\\n  --select-models ppocr-v6,cnocr,easyocr,windows_ocr \\\n  --ref-seg whole --boot 2000 --seed 20260921 \\\n  --cluster-field bootstrap_cluster --max-edit-cells 16000000 \\\n  --out ./out/validation200_local4</pre>'+
 '<p class="note">产物：scores.csv（双口径 CER + bootstrap 区间）、verdicts.csv（相邻名次对判定）、protocol_curve.csv（宽容度曲线）、stability.csv、rank_matrix.csv、meta.json。示例在临时目录生成模拟输入并跑完整 18 组。正式重算请指定新的、尚不存在的输出目录，非空目录会被拒绝。固定已保存输入、代码、参数和环境后可核对评测结果；不承诺真实 OCR 重新推理逐字节一致。</p></div>'+
-'<div class="card"><h2>边界（主动声明）</h2><p style="font-size:13.5px">① 200 页是筛选子集，结论仅适用于本次数据、输出与 18 组协议，<b>不能外推为「通用排名不可信」</b>；② 四套主判定里 PP-OCR v6 与 CnOCR 共用检测器、EasyOCR 为独立实现，<b>不等于四个独立引擎</b>；Docling 与 Tensorlake 只作输入审计，<b>不评价其整体能力</b>；③ 88 页的原始文档归属无法完全确认，跨榜单归因不成立；④ 三种切分由本项目单调配对实现，尚未与上游 simple_match 源码对齐，数字不能宣称与上游等价；`para/P0` 的 1.08–1.62 含块配对伪影，单模型 span 偏大，但判据用配对跨度，两模型的共同漂移已抵消；⑤ windows_ocr 的中文输出在字间插空格，其 P0→P5 的巨大降幅（0.8976→0.5132）是长度型归一化规则的典型作用对象，<b>不代表该引擎识别能力变好了</b>；⑥ 外部用户试用与第三方独立复核尚未完成。</p></div>';
+'<div class="card"><h2>边界（主动声明）</h2>'+
+'<div class="hl" style="margin-top:0"><b>现场可验证 vs 离线回放：</b>「现场试用」与「现场验证」是浏览器内实时计算；「问题」「结果」「开发过程」里的数字是已保存产物的离线回放。全程不联网、不上传、不调用 OCR。</div>'+
+'<p style="font-size:13.5px">① 200 页是筛选子集，结论仅适用于本次数据、输出与 18 组协议，<b>不能外推为「通用排名不可信」</b>；② 四套主判定里 PP-OCR v6 与 CnOCR 共用检测器、EasyOCR 为独立实现，<b>不等于四个独立引擎</b>；Docling 与 Tensorlake 只作输入审计，<b>不评价其整体能力</b>；③ 88 页的原始文档归属无法完全确认，跨榜单归因不成立；④ 三种切分由本项目单调配对实现，尚未与上游 simple_match 源码对齐，数字不能宣称与上游等价；`para/P0` 的 1.08–1.62 含块配对伪影，单模型 span 偏大，但判据用配对跨度，两模型的共同漂移已抵消；⑤ windows_ocr 的中文输出在字间插空格，其 P0→P5 的巨大降幅（0.8976→0.5132）是长度型归一化规则的典型作用对象，<b>不代表该引擎识别能力变好了</b>；⑥ 本页「结果」「真实截图复验」是已保存结果的离线回放，不上传图片、不调用 OCR；「现场试用」只对粘贴文本做协议归一化与编辑距离计算；「现场验证」只重算判定层；⑦ 外部用户试用与第三方独立复核尚未完成。</p></div>'+
+'<div class="card"><h2>什么时候有用，什么时候别用</h2><div class="grid g2">'+
+'<div><h3>有用</h3><p style="font-size:14px">· 选型前判断「这两个模型的名次差，值不值得信」<br>· 复核榜单或论文里的排名是否被规则左右<br>· 定位「是哪条规则把分数改掉的」<br>· 榜单维护者发布名次时附加可信度标签</p></div>'+
+'<div><h3>别用</h3><p style="font-size:14px">· 它不是 OCR，不会提升识别率<br>· 不预测没测过的数据与规则<br>· 不回答「哪个模型绝对更好」<br>· 不拿它给单个模型的绝对能力下结论</p></div></div></div>';
 
-(function(){
-const b=D.board;
-const kpi='<div class="grid g3" style="margin-bottom:18px">'+
- '<div class="kpi"><b>'+b.total+'</b><span>上游榜单模型总数 —— 全部列出，一条不少</span></div>'+
- '<div class="kpi"><b>'+b.stat.min.toFixed(3)+'</b><span>相邻名次最小差距（满分 100 分）</span></div>'+
- '<div class="kpi"><b>'+b.stat.lt01+' / '+b.stat.npairs+'</b><span>差距不足 0.1 分的名次对 —— 间距极薄</span></div></div>';
-const rows=b.rows.map(r=>{
- const g=r.g==null?"—":r.g.toFixed(2);
- const hot=r.g!=null&&r.g<0.1;
- return '<tr><td>'+r.r+'</td><td>'+r.m+'</td><td>'+r.t+'</td><td class="num">'+r.s+'</td><td class="num">'+r.o.toFixed(2)+
- '</td><td class="num" style="'+(hot?'color:#dc2626;font-weight:700':'')+'">'+g+'</td></tr>';}).join("");
-document.getElementById("s-board").innerHTML=
-'<div class="card"><h2>上游公开榜单 · 35 个模型的名次间距分析</h2>'+
-'<p style="font-size:15px">我们从上游公开榜单完整提取了 <b>'+b.total+' 个模型</b>的总分，并逐一用官方公式反向验算：<b>'+b.checked+' / '+b.total+' 吻合</b>（唯一不吻合者按原值保留并记录），证明提取与计算可靠。下表给出<b>每一个模型与下一名的差距</b>。</p>'+
-'<div class="hl"><b>先说清楚这张表是什么、不是什么：</b><br>'+
-'✅ 这张表是 <b>名次间距分析</b> —— 基于榜单公开的聚合分数，算出相邻名次差多少分。<br>'+
-'❌ 这张表<b>不是</b>稳定度判定 —— 判定需要每个模型的逐页输出，榜单只公布聚合分，我们拿不到。<br>'+
-'真正做了协议重算并给出 STABLE / FRAGILE / TIE 判定的，是<b>「名次判定」页里实测的 4 套本地配置</b>（200 页、18 组口径）。</div>'+
-kpi+
-'<table><tr><th>名次</th><th>模型</th><th>类型</th><th>参数量</th><th>总分</th><th>与下一名差距（分）</th></tr>'+rows+'</table>'+
-'<p class="note"><span style="color:#dc2626;font-weight:700">红色</span> = 差距不足 0.1 分。统计：最小 '+b.stat.min.toFixed(3)+'，中位 '+b.stat.med.toFixed(3)+'，最大 '+b.stat.max.toFixed(3)+'；&lt; 0.1 分的 '+b.stat.lt01+' 组，&lt; 0.5 分的 '+b.stat.lt05+' 组（共 '+b.stat.npairs+' 组）。</p></div>'+
-'<div class="card"><h2>这张表说明什么</h2>'+
-'<div class="hl">这张表描述上游 <b>0–100 聚合分数的相邻间距</b>。本地单样本 CER 的 0.0 → 1.0 变化与其统计单位、聚合方式不同，<b>不可直接比较</b>；缺少逐页输出和同口径重算，不能据此判定上游榜单会翻转。</div>'+
-'<p class="note">主判定只使用四套本地可跑配置（PP-OCR v6、CnOCR、EasyOCR、Windows OCR）；它们不代表完整或最小的引擎集合。Docling、Tensorlake 两套公开保存输出经输入审计后只作案例，不进入排名。工具本身<b>不限制模型数量</b>——接入新模型只需提供它的输出目录，评测代码不需要改，但接入前应先过输入审计。</p></div>';
-})();
-
-/* ---- 在线检测引擎：与仓库 src/protocol.py 同一套规则的前端实现 ---- */
+/* ---- 在线检测引擎：结构与仓库 src/protocol.py 一致；P5 的繁简映射为 24 字演示简表，完整 3751 对见 src/trad_table.py ---- */
 const PUNCT={"，":",","。":".","：":":","；":";","！":"!","？":"?","（":"(","）":")","【":"[","】":"]","《":"<","》":">","〈":"<","〉":">","“":'"',"”":'"',"‘":"'","’":"'","、":",","—":"-","―":"-","～":"~","〜":"~","…":".","·":"."};
 const T2S={"東":"东","車":"车","馬":"马","門":"门","開":"开","關":"关","見":"见","貝":"贝","長":"长","網":"网","國":"国","學":"学","術":"术","數":"数","據":"据","運":"运","動":"动","處":"处","變":"变","異":"异","詳":"详","錄":"录"};
 function t2s(s){return [...s].map(c=>T2S[c]||c).join("")}
@@ -363,38 +422,56 @@ function edi(a,b){
  return [dp[R-1][C-1],S,Dl,I];
 }
 const LVL=[["P0","字面严格"],["P1","空白宽容"],["P2","大小写宽容"],["P3","宽度宽容"],["P4","标点宽容"],["P5","字形宽容"]];
-function runDemo(){
+function runDemo(focus){
+ const t0=performance.now();
  const g=document.getElementById("gt").value,p=document.getElementById("pd").value;
  const out=document.getElementById("demoOut");
- if(!g.trim()||!p.trim()){out.innerHTML='<div class="warn">两边都要有内容——点「填入示例」可以先看效果。</div>';return}
+ const dl=document.getElementById("dl");
+ const live=document.getElementById("live");
+ if(!g.trim()||!p.trim()){out.innerHTML='<div class="warn">两边都要有内容——点「填入示例」可以先看效果。</div>';dl.disabled=true;window.__demo=null;if(live)live.style.display="none";return}
+ const CAP=2000;
+ if([...g].length>CAP||[...p].length>CAP){out.innerHTML='<div class="warn">单侧上限 '+CAP+' 字符（当前 GT '+[...g].length+' / Pred '+[...p].length+'）。请截取一段重试；整页批量评测请用仓库命令行工具。</div>';dl.disabled=true;window.__demo=null;if(live)live.style.display="none";return}
  const g0=norm(g,0),base=[...g0].length;
- let rows="",prev=null;
+ let rows="",prev=null;const data=[];
  for(let lv=0;lv<6;lv++){
   const a=norm(g,lv),b2=norm(p,lv),d=edi(a,b2);
   const cerStd=([...a].length)?d[0]/[...a].length:0;      // 标准口径：分母=该档归一化后参考长度
   const cer=base?d[0]/base:0;                              // 固定分母口径：分母恒为 P0 长度
   const hot=prev!==null&&Math.abs(cer-prev)>1e-9;
   rows+='<tr'+(hot?' style="background:#fff8e6"':'')+'><td>'+LVL[lv][0]+'</td><td>'+LVL[lv][1]+'</td><td class="num">'+[...a].length+'</td><td class="num">'+d[0]+'</td><td class="num">'+d[1]+' / '+d[2]+' / '+d[3]+'</td><td class="num">'+cerStd.toFixed(4)+'</td><td class="num"><b>'+cer.toFixed(4)+'</b></td></tr>';
+  data.push([LVL[lv][0],LVL[lv][1],[...a].length,d[0],d[1],d[2],d[3],cerStd,cer]);
   prev=cer;
  }
  out.innerHTML='<h3 style="margin-top:20px">六档协议下的检测结果（分母固定 = P0 长度 '+base+' 字符）</h3>'+
  '<table><tr><th>档</th><th>名称</th><th>归一化后长度</th><th>编辑距离</th><th>替换/删除/插入</th><th>标准 CER</th><th>固定分母 CER</th></tr>'+rows+'</table>'+
  '<div class="hl">看<b>固定分母 CER</b> 这一列：<b>固定两段输入时，数值变化来自评分规则变化；这不说明文本差异由规则造成，也不能排除模型错误</b>。本工具量测的"协议效应"，就是这个。</div>';
+ window.__demo={base:base,glen:[...g].length,plen:[...p].length,data:data,ms:+(performance.now()-t0).toFixed(1)};
+ dl.disabled=false;
+ if(live){live.style.display="inline-block";live.textContent="✓ 本机实时计算 "+window.__demo.ms.toFixed(1)+" ms · 未联网 · 未上传";}
+ if(focus)setTimeout(()=>out.scrollIntoView({behavior:"smooth",block:"start"}),80);
 }
-document.getElementById("run").onclick=runDemo;
+document.getElementById("run").onclick=()=>runDemo(true);
 document.getElementById("fill").onclick=()=>{
- document.getElementById("gt").value="论文题目：多模态文档解析评测协议的敏感性分析\n第 3 章：实验设计（１８ 组）\n结论：协议变更会影响名次判定，详见附表。";
- document.getElementById("pd").value="论文题目:多模态文档解析评测协议的敏感性分析\n第3章:实验设计(18组)\n结论:协议变更会影响名次判定,详见附表";
+ document.getElementById("gt").value="合同编号：HT-2026-0917\n甲方：某某科技有限公司\n签署日期：2026 年 9 月 17 日\n合计金额：人民币 12,800.00 元";
+ document.getElementById("pd").value="合同编号:HT-2026-0917\n甲方:某某科技有限公司\n签署日期:2026年9月17日\n合计金额:人民币12,800.00元";
  runDemo();
 };
-/* ---- v2 交互增强：排序 / 奖牌 / 筛选 / 条形图 ---- */
+document.getElementById("dl").onclick=()=>{
+ const D=window.__demo;if(!D)return;
+ const stamp=new Date().toISOString();
+ const lines=[["字段","值"],["页面","RankStab_Demo v2.0 巡展版"],["导出时间",stamp],["计算环境","浏览器内本地计算 · 未联网 · 未上传 · 未调用 OCR"],["计算耗时(ms)",D.ms],["GT字符数(P0)",D.glen],["Pred字符数",D.plen],["分母口径","固定分母 = GT 的 P0 长度 "+D.base],["参考","GT"],[],["档","名称","归一化后长度","编辑距离","替换","删除","插入","标准CER","固定分母CER"],...D.data];
+ const csv=lines.map(r=>r.map(v=>{const s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+ a.download="rankstab_demo_"+stamp.slice(0,19).replace(/[:T]/g,"-")+".csv";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+/* ---- 交互增强：名次表奖牌 + 表头排序（只作用于名次表） ---- */
 function medal(n){return n===1?'🥇 ':n===2?'🥈 ':n===3?'🥉 ':''}
 document.querySelectorAll("main table").forEach(tb=>{
   const ths=[...tb.querySelectorAll("th")];
-  if(ths.length&&ths[0].innerText.trim()==="名次"){
-    [...tb.tBodies[0].rows].forEach(r=>{const n=parseInt(r.cells[0].innerText);
-      if(n>=1&&n<=3)r.cells[0].innerHTML=medal(n)+r.cells[0].innerText;});
-  }
+  if(!ths.length||ths[0].innerText.trim()!=="名次")return;
+  [...tb.tBodies[0].rows].forEach(r=>{const n=parseInt(r.cells[0].innerText);
+    if(n>=1&&n<=3)r.cells[0].innerHTML=medal(n)+r.cells[0].innerText;});
   ths.forEach((th,i)=>{
     th.classList.add("sortable");
     th.addEventListener("click",()=>{
@@ -412,45 +489,12 @@ document.querySelectorAll("main table").forEach(tb=>{
     });
   });
 });
-(function(){
-  const el=document.getElementById("s-board"); if(!el)return;
-  const tb=el.querySelector("table"); if(!tb)return;
-  const bar=document.createElement("div"); bar.className="filterbar";
-  bar.innerHTML='<button class="fchip on" data-f="全部">全部 35</button>'+
-   '<button class="fchip" data-f="专用模型">专用模型</button>'+
-   '<button class="fchip" data-f="通用模型">通用模型</button>'+
-   '<button class="fchip" data-f="流水线工具">流水线工具</button>'+
-   '<input class="search" id="bsearch" placeholder="搜索模型名…">';
-  tb.parentNode.insertBefore(bar,tb);
-  const chips=bar.querySelectorAll(".fchip"); let cur="全部";
-  function apply(){
-    const q=document.getElementById("bsearch").value.trim().toLowerCase();
-    [...tb.tBodies[0].rows].forEach(r=>{
-      const type=r.cells[2].innerText.trim(),name=r.cells[1].innerText.toLowerCase();
-      r.style.display=((cur==="全部"||type===cur)&&name.includes(q))?"":"none";
-    });
-  }
-  chips.forEach(c=>c.onclick=()=>{chips.forEach(x=>x.classList.remove("on"));c.classList.add("on");cur=c.dataset.f;apply();});
-  document.getElementById("bsearch").oninput=apply;
-})();
-(function(){
-  const el=document.getElementById("s-board"); if(!el)return;
-  const b=D.board, card=el.querySelectorAll(".card")[0]; if(!card)return;
-  const box=document.createElement("div"); box.className="bars";
-  box.innerHTML='<h3 style="font-size:17px;margin:20px 0 8px">与下一名的差距（分）—— <span style="color:#dc2626">红</span> = 不足 0.1 分，间距极薄</h3>'+
-   b.rows.filter(r=>r.g!=null).map(r=>{
-    const hot=r.g<0.1, w=Math.min(100,(r.g/1.0)*100);
-    return '<div class="row"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px">'+r.r+'. '+r.m+'</div>'+
-     '<div class="track"><div class="fill'+(hot?' hot':'')+'" style="width:'+Math.max(2,w)+'%"></div></div>'+
-     '<div class="val" style="color:'+(hot?'#dc2626':'var(--mut)')+'">'+r.g.toFixed(2)+'</div></div>';}).join("");
-  card.appendChild(box);
-})();
-/* ================= 判定实验室：判定层实时重算 =================
+/* ================= 现场验证：判定层实时重算 =================
    分数来自已发布的 18 组产物（out/validation200_local4/scores.csv），
    这里只重算 gap / 配对跨度 / margin / 标签，不重新打分，所以秒回。
    与 CLI 的对应：python run.py ... --ref-seg whole --ref-level P0 后看 verdicts.csv */
 (function(){
- const el=document.getElementById("s-lab"); if(!el)return;
+ const el=document.getElementById("s-verify"); if(!el)return;
  const G=["whole/P0","whole/P1","whole/P2","whole/P3","whole/P4","whole/P5",
           "para/P0","para/P1","para/P2","para/P3","para/P4","para/P5",
           "para_merge/P0","para_merge/P1","para_merge/P2","para_merge/P3","para_merge/P4","para_merge/P5"];
@@ -462,8 +506,9 @@ document.querySelectorAll("main table").forEach(tb=>{
  };
  const EXPECT=[{a:"ppocr-v6",b:"cnocr",v:"STABLE"},{a:"cnocr",b:"easyocr",v:"STABLE"},{a:"easyocr",b:"windows_ocr",v:"FRAGILE"}];
  const MODELS=Object.keys(C);
- el.innerHTML='<div class="card"><h2>判定实验室：拨参考档位和阈值，看标签怎么变</h2>'+
-  '<p>这里不重新打分——分数来自已发布的 18 组产物，只把<b>判定层</b>重算一遍，所以结果即时。<b>换参考档位</b>回答「为什么用 P0」；<b>拖阈值</b>回答「1.0 是不是凑的」。</p>'+
+ el.innerHTML='<div class="card"><h2>现场验证：拨阈值，看 1.0 是不是凑的</h2>'+
+  '<p>这里不重新打分——分数来自已发布的 18 组产物，只把<b>判定层</b>重算一遍，所以结果即时。<b>换参考档位</b>回答「为什么用 P0」；<b>拖阈值</b>回答「1.0 是不是凑的」。不想手动拖，就点右边的「一键演示」。</p>'+
+  '<p style="margin:6px 0 2px"><button class="btn2" id="labAuto" style="padding:9px 20px;font-size:14.5px">▶ 一键演示：1.00 → 0.90 → 1.00</button>　<span id="labStat" style="font-size:13.5px;color:var(--mut)"></span></p>'+
   '<div class="grid g2" style="margin:14px 0">'+
    '<div><label style="font-size:13px;color:#69718a">参考组</label><br><select id="labRef" style="margin-top:6px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff">'+
     G.map((g,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+g+'</option>').join("")+'</select></div>'+
@@ -507,19 +552,67 @@ document.querySelectorAll("main table").forEach(tb=>{
   }
   document.getElementById("labOut").innerHTML=html;
  }
- document.getElementById("labRef").onchange=update;
- document.getElementById("labT").oninput=update;
+ document.getElementById("labRef").onchange=()=>{stopAuto();update();};
+ document.getElementById("labT").oninput=()=>{stopAuto();update();};
+ let timer=null;
+ function stopAuto(){if(timer){clearInterval(timer);timer=null;}document.getElementById("labAuto").disabled=false;}
+ document.getElementById("labAuto").onclick=()=>{
+  stopAuto();
+  const T=document.getElementById("labT"),st=document.getElementById("labStat"),btn=document.getElementById("labAuto");
+  document.getElementById("labRef").value="0";
+  const seq=[[1.00,"从 1.00 开始：三对标签与 verdicts.csv 一致 ✓"],[0.95,"0.95：标签还没变"],[0.90,"0.90：出现误判，看下面红字警告"],[0.85,"0.85：误判仍在——阈值不能凭感觉往下调"],[0.95,"回到 0.95：红字消失"],[1.00,"回到 1.00：与 verdicts.csv 一致 ✓"]];
+  let i=0;btn.disabled=true;
+  const step=()=>{
+   if(i>=seq.length){stopAuto();st.textContent="演示完成：1.00 时三对标签与随包 verdicts.csv 一致 ✓";return;}
+   T.value=seq[i][0];update();st.textContent=seq[i][1];i++;
+  };
+  step();timer=setInterval(step,900);
+ };
  update();
 })();
+/* ---- 七站讲稿动线：导航 / 讲解要点 / 键盘翻页 ---- */
 const nav=document.getElementById("nav");
-TABS.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[1];
- if(i===0)b.className="on";b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.className="");
- document.querySelectorAll("main section").forEach(x=>x.className="");b.className="on";document.getElementById(t[0]).className="on";window.scrollTo(0,0);};
- nav.appendChild(b);});
+const tipbar=document.getElementById("tipbar");
+let cur=0;
+function go(i,noScroll){
+ i=Math.max(0,Math.min(STATIONS.length-1,i));cur=i;
+ [...nav.children].forEach((b,k)=>b.className=k===i?"on":"");
+ STATIONS.forEach((s,k)=>{const sec=document.getElementById(s[0]);if(sec)sec.className=k===i?"on":"";});
+ const s=STATIONS[i];
+ tipbar.innerHTML='<b>第 '+(i+1)+'/'+STATIONS.length+' 站 · '+s[1]+'（建议 '+s[2]+'）</b>　'+s[3];
+ if(!noScroll)window.scrollTo({top:0,behavior:"smooth"});
+}
+STATIONS.forEach((s,i)=>{
+ const b=document.createElement("button");
+ b.textContent=(i+1)+" "+s[1];
+ b.onclick=()=>go(i);
+ nav.appendChild(b);
+ const sec=document.getElementById(s[0]);
+ if(sec){
+  const d=document.createElement("div");d.className="snav";
+  const prev=i>0?'<button class="btn2" data-go="'+(i-1)+'">← '+STATIONS[i-1][1]+'</button>':'<span></span>';
+  const next=i<STATIONS.length-1?'<button class="btn" data-go="'+(i+1)+'">下一站：'+STATIONS[i+1][1]+' →</button>':'<button class="btn" data-go="0">↺ 回到第一站试用</button>';
+  d.innerHTML=prev+'<span>第 '+(i+1)+' / '+STATIONS.length+' 站 · 建议 '+s[2]+'</span>'+next;
+  d.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>go(+x.dataset.go));
+  sec.appendChild(d);
+ }
+});
+document.getElementById("tipToggle").onclick=()=>{
+ tipbar.classList.toggle("on");
+ document.getElementById("tipToggle").classList.toggle("on");
+ document.getElementById("tipToggle").textContent=tipbar.classList.contains("on")?"讲解要点 P（开）":"讲解要点 P";
+};
+document.addEventListener("keydown",e=>{
+ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ if(e.key==="ArrowRight"){e.preventDefault();go(cur+1);}
+ else if(e.key==="ArrowLeft"){e.preventDefault();go(cur-1);}
+ else if(e.key==="p"||e.key==="P"){document.getElementById("tipToggle").click();}
+});
+(function(){const h=location.hash.replace("#","");const idx=STATIONS.findIndex(s=>s[0]===h);go(idx>=0?idx:0,true);setTimeout(()=>window.scrollTo(0,0),0);})();
 /* 打开即演示：自动填入示例并运行，让页面一进来就有结果可看 */
 document.getElementById("fill").click();
 /* 卡片标题图标 */
-const ICONS={"在线检测":"🧪","这个工具解决什么问题":"🎯","怎么检测":"⚙️","核心结论":"📊","如何读这张判定表":"📖","名次可信度判定":"🏆","反例：口径不匹配":"⚠️","宽容度曲线":"📈","真实数据上的判定":"📷","聚合数字掩盖":"🧩","上游公开榜单":"🌍","这张表说明什么":"💡","六档归一化协议":"🧭","一键复现":"⚡","边界（主动声明）":"🚧","与上游开源项目的关系":"🔗"};
+const ICONS={"现场试一试":"🧪","问题：":"🎯","反例：":"⚠️","聚合数字":"🧩","方法：固定输入":"⚙️","六档归一化":"🧭","判据：":"📐","结论只有四种":"🎯","结果：三对":"🏆","宽容度曲线":"📈","真实截图复验":"📷","开发过程":"🛠️","过程证据":"📋","验证机制":"🛡️","一键复现":"⚡","边界（主动声明）":"🚧","什么时候有用":"🧭","现场验证":"🔬"};
 document.querySelectorAll(".card h2").forEach(h=>{
  for(const k in ICONS){ if(h.innerText.indexOf(k)>-1){ h.innerHTML='<span style="margin-right:9px">'+ICONS[k]+'</span>'+h.innerText; break; } }
 });
