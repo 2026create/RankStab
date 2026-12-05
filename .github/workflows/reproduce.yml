@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
 jobs:
   main-pipeline:
     name: main pipeline (${{ matrix.os }})
@@ -23,7 +27,16 @@ jobs:
       - name: Run the frozen-input pipeline into a fresh directory
         shell: bash
         run: |
-          python run.py --gt data/validation200/gt --models data/validation200/models_out --select-models ppocr-v6,cnocr,easyocr,windows_ocr --ref-seg whole --boot 2000 --seed 20260921 --cluster-field bootstrap_cluster --max-edit-cells 16000000 --out out/repro_ci
+          set -o pipefail
+          python run.py --gt data/validation200/gt --models data/validation200/models_out --select-models ppocr-v6,cnocr,easyocr,windows_ocr --ref-seg whole --boot 2000 --seed 20260921 --cluster-field bootstrap_cluster --max-edit-cells 16000000 --out out/repro_ci 2>&1 | tee repro_ci_${{ matrix.os }}.log
+
+      - name: Upload the run log when the pipeline fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-${{ matrix.os }}
+          path: repro_ci_${{ matrix.os }}.log
+          if-no-files-found: ignore
 
       - name: Compare the 9 artifacts with the committed reference
         shell: bash
