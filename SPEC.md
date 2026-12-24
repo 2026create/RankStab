@@ -122,7 +122,7 @@ P4: dist = 1；P5: dist = 2   → 固定分母不变，CER 反而上升
 
 1:1 映射本身不会抬高距离（把最优编辑脚本逐字符映射即可得到不更贵的脚本），
 上升来自**按上下文删除空格造成的一侧失效**。该反例已固化为断言 A29；
-实测 `probe108 / ddddocr` 的 P4→P5 上升主要来自 `probe_mix_cjk_latin_*` 混排样本
+早期在 108 条扩充探针集（`data/probe108`，已从仓库移除）上实测，`ddddocr` 的 P4→P5 上升主要来自 `probe_mix_cjk_latin_*` 混排样本
 （另有少量 `probe_emoji_sym_*`），
 属于协议固有性质，不是实现缺陷，也不通过改动算法来掩盖（改动会破坏历史可比性）。
 
@@ -185,7 +185,7 @@ P4: dist = 1；P5: dist = 2   → 固定分母不变，CER 反而上升
 
 > **实现状态声明**：本实现按上游公开描述重建，尚未验证与上游源码的等价性。
 > 在与上游源码逐条对齐之前，所有结论必须标注 `segmode=reconstructed`。
-> 该标注已自动写入 `out/meta.json` 的 `segmode_impl` 字段。
+> 该标注已自动写入输出目录下 `meta.json` 的 `segmode_impl` 字段。
 
 ---
 
@@ -293,7 +293,7 @@ margin_worst_ij = gap_ij / (span_i + span_j)
 **判据二（实证）· flipped_groups**
 
 本次参与组中两者先后顺序与参考组相反的次数。**大于 0 即已观测到翻转**。
-参考组包含于参与组时，`flipped > 0 ⟹ margin < 1`，但 `margin < 1` 不证明存在翻转。probe108、real22 两个聚合主实验各有 6 组，三个相邻名次对的翻转次数均为 0；这不否定主题切片或历史全空间反例中的翻转。
+参考组包含于参与组时，`flipped > 0 ⟹ margin < 1`，但 `margin < 1` 不证明存在翻转。早期 probe108、real22 两个聚合实验（两组数据已从仓库移除，结论记录保留）各有 6 组，三个相邻名次对的翻转次数均为 0；这不否定主题切片或历史全空间反例中的翻转。
 
 **判据三（统计）· 配对分差区间**
 
@@ -409,15 +409,15 @@ margin_worst_ij = gap_ij / (span_i + span_j)
 
 ## 5. 数据格式
 
-### 5.1 真值 `data/gt/`
+### 5.1 真值目录 `data/validation200/gt/`（主实验）与 `data/gt/`（演示）
 
 ```
-data/gt/
+<真值目录>            主实验为 data/validation200/gt/，演示为 data/gt/（--demo 生成）
   index.json          样本索引
   <sample_id>.md      每个样本的正确 Markdown
 ```
 
-`index.json` 为数组，每项：
+`index.json` 为数组，每项（下例为演示索引；主实验索引另含 `bootstrap_cluster`、`document_id`、`language`、`layout` 等字段，共 200 条）：
 
 ```json
 {
@@ -437,10 +437,10 @@ data/gt/
 | `sensitive_attrs` | 否 | 该样本刻意包含的协议敏感特征，用于定向分析 |
 | `license` | 是 | 该样本的授权状态。真实样本必须能说明来源与可再分发依据 |
 
-### 5.2 模型输出 `models_out/`
+### 5.2 模型输出目录 `data/validation200/models_out/`（主实验）与 `models_out/`（演示）
 
 ```
-models_out/
+<模型输出目录>/
   <model_name>/<sample_id>.md
 ```
 
@@ -454,7 +454,7 @@ models_out/
 | 文件 | 内容 |
 |---|---|
 | `scores.csv` | 每个 (模型, 切分, 档位) 的语料级指标：双口径 CER、S/D/I、bootstrap 区间 |
-| `rank_matrix.csv` | 参与组（`n_groups`，50 页主实验为 18 组）下每个模型的名次（按 `cer_fixed` 排名） |
+| `rank_matrix.csv` | 参与组（`n_groups`，主实验为 18 组）下每个模型的名次（按 `cer_fixed` 排名） |
 | `stability.csv` | 每个模型的名次最低/最高/位移/标准差、CER 跨度 + 可信度摘要 |
 | `verdicts.csv` | **相邻名次对的判定**：gap / 配对跨度 / margin / 翻转次数 / 配对分差区间 `paired_diff_lo`/`paired_diff_hi` → `STABLE`/`FRAGILE`/`TIE`；另有最坏界 `margin_worst` 与 `ci_overlap` 作参考量，不参与判定 |
 | `protocol_curve.csv` | 模型 × 档位的宽容度曲线，含 P0→P5 降幅 |

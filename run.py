@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """一键入口。
 
-    python run.py --demo        生成合成探针集并跑完整协议空间（3 切分 × 6 档 = 18 组）
-    python run.py               用 data/gt 与 models_out 下的数据跑
+    python run.py --demo        生成合成探针集（写入 data/gt 与 models_out）并跑完整协议空间（3 切分 × 6 档 = 18 组）
+    python run.py --gt data/validation200/gt --models data/validation200/models_out --out <新目录> ...
+                                主实验（200 页 × 4 本地配置 × 18 组）的复现方式，完整命令见 README
     python run.py --seg-modes whole --gt ... --models ... --out ...
-                                行级层（主实验结果）的复现方式：只跑 6 档，共 6 组
+                                整页层（6 组对照）的复现方式：只跑 6 档，共 6 组
     python run.py --help
 
 产出全部写入 out/，见 README。
