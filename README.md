@@ -34,10 +34,9 @@ python tools/reference_sensitivity.py
 
 输入真值目录包含 index.json 和每个样本的 Markdown，模型目录按模型名和样本编号组织。缺失预测按空文本计分，并登记 meta.json。默认拒绝覆盖非空结果目录，--force 在新结果全部生成成功后执行替换。
 
-## 网页工作台与演示页
+## 在线工作台
 
-- `workbench.html`：单文件离线工作台（原生 JavaScript，无外部依赖，断网可用，数据不上传）。内置 200 页数据可直接查看 18 组热力图与逐对判定（与 `out/validation200_local4/verdicts.csv` 一致）；导入真值与模型输出后可在浏览器内得到同样的矩阵、波动定位与导出报告（单次最多 60 页）。在线同版：https://37o339zb4rewmt97372.traesite.cn （2026-12-19 已更新三态版，与本地文件 MD5 一致）。现场导入用测试数据：`05_提交材料/巡展测试数据/`（OmniDocBench 公开页 60 页 × 4 套 OCR）。
-- `index.html`：七站巡展演示页（纯静态单文件，离线可打开）。
+- https://37o339zb4rewmt97372.traesite.cn/ ：单文件网页工作台（原生 JavaScript，无外部依赖，无外部请求，数据不上传）。内置 200 页数据可直接查看 18 组热力图与逐对判定（与 `out/validation200_local4/verdicts.csv` 一致）；导入真值与模型输出后可在浏览器内得到同样的矩阵、波动定位与导出报告（单次最多 60 页）。
 
 ## 输出
 
