@@ -165,8 +165,8 @@ class VerdictOracleTests(unittest.TestCase):
         with patch.object(runner, 'bootstrap_diff_ci', return_value=(.25, .25)):
             pair = self.run_matrix([0, .25, .25, .25, .25, .25], [.25] * 6)['verdicts'][0]
         self.assertEqual(pair['margin'], 1)
-        self.assertEqual(pair['verdict'], 'UNDETERMINED')
-        self.assertEqual(pair['verdict_reason'], 'unproven_margin')
+        self.assertEqual(pair['verdict'], 'FRAGILE')
+        self.assertEqual(pair['verdict_reason'], 'insufficient_margin')
         self.assertEqual(pair['flipped_groups'], 0)
 
     def test_common_score_shift_cancels_in_paired_span(self):

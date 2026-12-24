@@ -109,17 +109,17 @@ def main() -> int:
 
     # 五、汇总与逆序明细
     line = table_row(text, "三对汇总")
-    m = re.search(r"STABLE (\d+) / FRAGILE (\d+) / TIE (\d+) / UNDETERMINED (\d+)；"
+    m = re.search(r"STABLE (\d+) / FRAGILE (\d+) / TIE (\d+)；"
                   r"逆序 (\d+) 对、(\d+) 条记录", line)
     assert m, "汇总行格式变化"
     counts = {k: sum(1 for r in verdicts if r["verdict"] == k)
-              for k in ("STABLE", "FRAGILE", "TIE", "UNDETERMINED")}
-    for k, e in zip(("STABLE", "FRAGILE", "TIE", "UNDETERMINED"), m.groups()[:4]):
+              for k in ("STABLE", "FRAGILE", "TIE")}
+    for k, e in zip(("STABLE", "FRAGILE", "TIE"), m.groups()[:3]):
         c.check("汇总/%s" % k, int(e), counts[k], 0)
     flipped_pairs = sum(1 for r in verdicts if int(r["flipped_groups"]) > 0)
     flipped_records = sum(int(r["flipped_groups"]) for r in verdicts)
-    c.check("汇总/逆序对", int(m.group(5)), flipped_pairs, 0)
-    c.check("汇总/逆序记录", int(m.group(6)), flipped_records, 0)
+    c.check("汇总/逆序对", int(m.group(4)), flipped_pairs, 0)
+    c.check("汇总/逆序记录", int(m.group(5)), flipped_records, 0)
 
     line = table_row(text, "逆序明细")
     diffs = {}

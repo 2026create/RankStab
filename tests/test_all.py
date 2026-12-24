@@ -415,9 +415,9 @@ def test_end_to_end():
                         and not float(r["margin"]) <= 1.0]
             ok("F4 观测到翻转的对必然 margin<=1（F3 的逆否）", not bad_flip, bad_flip)
 
-            eq("F5 判定值域封闭为四种",
+            eq("F5 判定值域封闭为三种",
                {r["verdict"] for r in vrows}
-               <= {"FRAGILE", "STABLE", "TIE", "UNDETERMINED"}, True)
+               <= {"FRAGILE", "STABLE", "TIE"}, True)
 
             # TIE 与「配对分差区间含 0」必须严格等价 —— 边际区间重叠只作诊断
             mism = [(r["model_a"], r["model_b"], r["paired_ci_includes_zero"], r["verdict"])
@@ -456,7 +456,7 @@ def test_end_to_end():
                "margin_worst" in vrows[0] and "pair_span" in vrows[0]
                and not bad_bounds, bad_bounds[:3])
 
-            # 四态必须与 margin / flipped 严格自洽，否则标签可以随便写
+            # 三态必须与 margin / flipped 严格自洽，否则标签可以随便写
             bad_state = []
             for r in vrows:
                 m = None if r["margin"] == "inf" else float(r["margin"])
@@ -464,11 +464,9 @@ def test_end_to_end():
                 v = r["verdict"]
                 if v == "STABLE" and not (r["margin"] == "inf" or m > 1.0):
                     bad_state.append((r["model_a"], r["model_b"], v, r["margin"]))
-                if v == "UNDETERMINED" and not (flips == 0 and m is not None and m <= 1.0):
+                if v == "FRAGILE" and not (flips > 0 or (m is not None and m <= 1.0)):
                     bad_state.append((r["model_a"], r["model_b"], v, r["margin"]))
-                if v == "FRAGILE" and flips == 0:
-                    bad_state.append((r["model_a"], r["model_b"], v, r["margin"]))
-            ok("F11 四态与 margin / flipped 自洽", not bad_state, bad_state[:3])
+            ok("F11 三态与 margin / flipped 自洽", not bad_state, bad_state[:3])
 
         # ---- G 组：长文本保护必须可见（SPEC v1.1 第 4.6 节）----
         # 实测背景：whole 口径下 18 条样本里有 6~7 条的乘积超过阈值，

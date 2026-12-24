@@ -86,13 +86,9 @@ def _print_summary(res, out_dir: str) -> None:
               % (n_stable, len(verdicts)))
         n_flip = sum(v["flipped_groups"] for v in verdicts)
         if n_flip == 0:
-            print("  -> 本次参与组内未观测到翻转：FRAGILE 只在观测到逆序时出现")
+            print("  -> 本次参与组内未观测到翻转")
         else:
             print("  -> 共 %d 个模型对与协议组的组合相对参考组逆序" % n_flip)
-        n_und = sum(1 for v in verdicts if v["verdict"] == "UNDETERMINED")
-        if n_und:
-            print("  -> %d 对可区分但未达充分条件（UNDETERMINED）：不称稳，也不称翻"
-                  % n_und)
 
     # 注意打印的是实际生效的 --out 目录，不是写死的默认值 ——
     # 自定义 --out 时若仍显示默认目录，会让人跑到错的地方找产物。

@@ -255,8 +255,7 @@
     "precedence": [
       "TIE",
       "STABLE(margin>1)",
-      "FRAGILE(observed flip)",
-      "UNDETERMINED"
+      "FRAGILE(observed flip or margin<=1)"
     ],
     "span_is_lower_bound": true
   },

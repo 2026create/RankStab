@@ -8,7 +8,7 @@
   - 阈值 1.0 是命题边界，不是可调参数。本脚本回答的是「若把门槛调大调小，
     哪些对会改变标签」，而不是「挑一个好看的阈值」。
   - TIE 由配对分差区间独立决定，不随阈值变化，因此不在此表中重算。
-  - 正确的单调性：调大阈值只会把 STABLE 推向 UNDETERMINED，不会反向。
+  - 正确的单调性：调大阈值只会把 STABLE 推向 FRAGILE，不会反向。
 """
 from __future__ import annotations
 
@@ -43,10 +43,8 @@ def main():
         for p in pairs:
             if p["margin"] is None or p["margin"] > t:
                 label = "STABLE"
-            elif p["flips"] > 0:
-                label = "FRAGILE"
             else:
-                label = "UNDETERMINED"
+                label = "FRAGILE"
             out.append({"threshold": t, "pair": p["pair"],
                         "margin": ("" if p["margin"] is None else round(p["margin"], 6)),
                         "flipped_groups": p["flips"], "label": label})

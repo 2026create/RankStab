@@ -36,7 +36,7 @@ ARTIFACT_DIR = PROJECT_ROOT / "04_实验产物/20261123_判定层验证"
 PRODUCTION_VERDICTS = (
     PROJECT_ROOT / "09_国赛/复现结果/扩充200_四本地_18组/verdicts.csv"
 )
-LABELS = ["STABLE", "FRAGILE", "TIE", "UNDETERMINED"]
+LABELS = ["STABLE", "FRAGILE", "TIE"]
 CANONICAL_LEVELS = ["P0", "P1", "P2", "P3", "P4", "P5"]
 CHINESE_FONT = FontProperties(fname="C:/Windows/Fonts/msyh.ttc")
 
@@ -83,13 +83,6 @@ def _profile(kind: str, case_index: int) -> dict[str, list[float]]:
     if kind == "TIE":
         base = 0.20 + offset
         return {"model_a": [base] * 6, "model_b": [base] * 6}
-    if kind == "UNDETERMINED":
-        # P0 领先 0.10，其余档位领先 0.30：从不逆序，但配对跨度 0.20 > gap。
-        base = 0.10 + offset
-        return {
-            "model_a": [base] * 6,
-            "model_b": [base + 0.10] + [base + 0.30] * 5,
-        }
     raise ValueError(kind)
 
 
@@ -179,15 +172,13 @@ def _read_production_verdicts() -> list[dict[str, str]]:
 
 
 def _label_for_threshold(row: dict[str, str], threshold: float) -> str:
-    # 与 src/runner.py 的 _verdict 同序：TIE → STABLE → FRAGILE → UNDETERMINED
+    # 与 src/runner.py 的 _verdict 同序：TIE → STABLE → FRAGILE
     if row.get("paired_ci_includes_zero", "") == "1":
         return "TIE"
     margin = float(row["margin"])
     if margin > threshold:
         return "STABLE"
-    if int(row.get("flipped_groups", "0") or 0) > 0:
-        return "FRAGILE"
-    return "UNDETERMINED"
+    return "FRAGILE"
 
 
 def run_threshold_scan() -> dict:
@@ -205,7 +196,6 @@ def run_threshold_scan() -> dict:
                 "STABLE": counts["STABLE"],
                 "FRAGILE": counts["FRAGILE"],
                 "TIE": counts["TIE"],
-                "UNDETERMINED": counts["UNDETERMINED"],
                 "total": len(rows),
             }
         )
@@ -215,7 +205,6 @@ def run_threshold_scan() -> dict:
         ("STABLE", "#0f766e"),
         ("FRAGILE", "#ef6b50"),
         ("TIE", "#1f4e79"),
-        ("UNDETERMINED", "#6b7280"),
     ):
         axis.plot(
             [row["threshold"] for row in scan],
@@ -355,8 +344,8 @@ def main() -> int:
         },
         "metamorphic_tests": metamorphic,
         "interpretation": {
-            "implementation_layer": "existing 147 assertions and 79 automated tests",
-            "judgment_layer": "synthetic known-label confusion matrix over four states",
+            "implementation_layer": "existing 147 assertions and 86 automated tests",
+            "judgment_layer": "synthetic known-label confusion matrix over three states",
             "reproducibility_layer": "metamorphic properties and fixed-seed byte comparison",
             "threshold_note": (
                 "margin=1.0 is the derived sufficient-condition boundary. The scan tests "

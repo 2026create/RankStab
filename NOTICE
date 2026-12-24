@@ -77,4 +77,4 @@ MinerU、docling、PaddleOCR、RapidOCR、Umi-OCR、dots.ocr、DeepSeek-OCR、
   与引擎输出随仓库公开**；原始截图含第三方界面内容（Apple 官方帮助页、
   即时通讯对话、App Store 分类页等），**不随本仓库分发**，
   随比赛数据包另行提交供评委核验
-- 任何一层的数据不得混合评测（口径混算陷阱，见 README「数据分发边界」）
+- 任何一层的数据不得混合评测（口径混算陷阱，各层边界见 SPEC.md）

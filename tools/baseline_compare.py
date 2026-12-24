@@ -247,7 +247,7 @@ def render_md(x) -> str:
     lines.append("**结论（如实）**：在本批数据上，B 的朴素规则给出与 C 相同的三对标签（前两对稳定、第三对不稳定）；也就是说这三对的结论并非“只有 RankStab 能得出”。真正的差别是：")
     lines.append("")
     lines.append("1. B 的规则要由人自己定；换一个人、换一个阈值，标签可能不同，且没有随产物一起留档的判据依据。")
-    lines.append("2. C 额外给出 margin 与最坏界，能区分“没观测到逆序”和“余量足够”，也保留 TIE/UNDETERMINED 两种状态；B 只有二值。")
+    lines.append("2. C 额外给出 margin 与最坏界，能区分“没观测到逆序”和“余量足够”，并用 TIE 标出统计上分不出胜负的对；B 只有二值。")
     lines.append("3. C 的逐样本产物可直接定位到造成换位的页面（下表），B 需要另写归因代码。")
     lines.append("4. C 有 `verify.py` 的复算与产物哈希校验，B 没有。")
     lines.append("")

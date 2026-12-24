@@ -352,7 +352,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_01",
@@ -360,7 +360,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_02",
@@ -368,7 +368,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_03",
@@ -376,7 +376,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_04",
@@ -384,7 +384,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_05",
@@ -392,7 +392,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_06",
@@ -400,7 +400,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_07",
@@ -408,7 +408,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_08",
@@ -416,7 +416,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_09",
@@ -424,7 +424,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_10",
@@ -432,7 +432,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_11",
@@ -440,7 +440,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_12",
@@ -448,7 +448,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_13",
@@ -456,7 +456,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_14",
@@ -464,7 +464,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_15",
@@ -472,7 +472,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_16",
@@ -480,7 +480,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_17",
@@ -488,7 +488,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_18",
@@ -496,7 +496,7 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       },
       {
         "case": "tie_19",
@@ -504,12 +504,12 @@
         "predicted": "TIE",
         "margin": 0.0,
         "flipped_groups": 0,
-        "verdict_reason": "reference_ci_overlap"
+        "verdict_reason": "paired_ci_includes_zero"
       }
     ]
   },
   "threshold_scan": {
-    "source": "09_国赛\\复现结果\\扩充200_六配置_18组\\verdicts.csv",
+    "source": "09_国赛\\复现结果\\扩充200_四本地_18组\\verdicts.csv",
     "scan_range": [
       0.0,
       2.0
@@ -548,8 +548,8 @@
     "all_passed": true
   },
   "interpretation": {
-    "implementation_layer": "existing 145 assertions and 79 automated tests",
-    "judgment_layer": "synthetic known-label confusion matrix",
+    "implementation_layer": "existing 147 assertions and 86 automated tests",
+    "judgment_layer": "synthetic known-label confusion matrix over three states",
     "reproducibility_layer": "metamorphic properties and fixed-seed byte comparison",
     "threshold_note": "margin=1.0 is the derived sufficient-condition boundary. The scan tests sensitivity around that boundary and does not tune the threshold by class balance."
   }

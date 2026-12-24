@@ -33,7 +33,7 @@ th{color:var(--mut);font-weight:600;background:#fafbfe;white-space:nowrap}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 table.v td:first-child{white-space:nowrap;font-weight:600}
 .tag{display:inline-block;padding:3px 13px;border-radius:20px;font-size:14px;font-weight:600}
-.t-STABLE{background:#e6f6ef;color:var(--ok)}.t-FRAGILE{background:#fdeee0;color:var(--warn)}.t-TIE{background:#f0eaff;color:var(--tie)}.t-UNDETERMINED{background:#eeece6;color:#5b574d}
+.t-STABLE{background:#e6f6ef;color:var(--ok)}.t-FRAGILE{background:#fdeee0;color:var(--warn)}.t-TIE{background:#f0eaff;color:var(--tie)}
 .note{font-size:14.5px;color:var(--mut);margin-top:14px}
 .hl{background:#fff8e6;border-left:4px solid var(--warn);padding:16px 20px;border-radius:8px;font-size:15.5px;margin-top:18px}
 code{background:#eef1f9;padding:2px 7px;border-radius:5px;font-size:14.5px}
@@ -256,8 +256,8 @@ board:{
   {r:35,m:"Marker",t:"流水线工具",s:"—",o:78.44,g:null}]}
 };
 const STATIONS=[["s-try","现场试用","60 秒","请评委亲手贴一段文字：同一个模型，换一套评分规则，分数就变了——这是全部结论的起点。"],["s-problem","问题","30 秒","榜单只给一套规则下的名次。上游 35 个模型反算，相邻最小 0.030 分；评分规则却埋在代码里。"],["s-method","方法","40 秒","固定输入，只改规则：3 种切分 × 6 档归一化 = 18 组。P1/P5 会改长度，所以分母固定用 P0。"],["s-result","结果","45 秒","三对里两对 STABLE、一对 FRAGILE。差距最大的一对反而最不稳，P5 实测翻转 0.0059。"],["s-verify","现场验证","45 秒","阈值拖到 0.9，已翻转的会被误判成稳定；拖回 1.0 与 verdicts.csv 一致。1.0 不是凑的。"],["s-process","开发过程","30 秒","判据改了四次，每次都有触发缺陷、修复和验证；42 次提交、15 条决策、16 组回退快照。"],["s-boundary","边界与复现","20 秒","结论只对本批 200 页和 18 组成立；一条命令可复算，不承诺没测过的数据和规则。"]];
-const VC={STABLE:"t-STABLE",FRAGILE:"t-FRAGILE",TIE:"t-TIE",UNDETERMINED:"t-UNDETERMINED"};
-function tag(v){return '<span class="tag '+(VC[v]||"t-UNDETERMINED")+'">'+v+'</span>'}
+const VC={STABLE:"t-STABLE",FRAGILE:"t-FRAGILE",TIE:"t-TIE"};
+function tag(v){return '<span class="tag '+(VC[v]||"t-TIE")+'">'+v+'</span>'}
 function pairTable(p){return '<table><tr><th>名次</th><th>名次对</th><th>分数 A</th><th>分数 B</th><th>gap 差距</th><th>配对跨度</th><th>margin</th><th>最坏界（参考）</th><th>翻转组</th><th>判定</th></tr>'+
  p.pairs.map(r=>'<tr><td>'+r.rank+'</td><td>'+r.a+'<br><span style="color:#69718a">vs '+r.b+'</span></td><td class="num">'+r.ca.toFixed(4)+'</td><td class="num">'+r.cb.toFixed(4)+'</td><td class="num">'+r.gap.toFixed(4)+'</td><td class="num">'+r.pspan.toFixed(4)+'</td><td class="num"><b>'+r.margin.toFixed(3)+'</b></td><td class="num">'+r.worst.toFixed(3)+'</td><td class="num">'+r.flip+'</td><td>'+tag(r.v)+'</td></tr>').join("")+"</table>"}
 /* 历史层沿用旧三态与「跨度之和」分母，只作对照，不与主判定混算 */
@@ -312,14 +312,13 @@ document.getElementById("s-method").innerHTML=
 '<div class="flow">'+
 '<div class="step"><b>① 先看配对区间</b>两名分差的 95% 区间含 0 → TIE：这批数据分不出先后。</div>'+
 '<div class="step"><b>② 再看 margin</b>margin 严格大于 1 → STABLE：18 组内翻不过来。</div>'+
-'<div class="step"><b>③ 再看实测逆序</b>有任何一组真的反了 → FRAGILE：引用必须写条件。</div></div>'+
-'<p class="note">④ 都不满足 → UNDETERMINED：能区分，但既没证到稳、也没看到翻，不硬下结论。margin = 名次差(gap) ÷ 配对跨度；配对跨度 = 18 组里「两名分差偏离参考组 gap」的最大绝对值，共同漂移在相减时抵消。另设「最坏界」= gap ÷ 两模型极差之和，无条件下成立但极保守，只作参考。</p></div>'+
-'<div class="card"><h2>结论只有四种</h2><div class="grid g2">'+
+'<div class="step"><b>③ 剩余可区分的对</b>margin ≤ 1 → FRAGILE：已观测到逆序，或未观测到逆序但余量不足。</div></div>'+
+'<p class="note">margin = 名次差(gap) ÷ 配对跨度；配对跨度 = 18 组里「两名分差偏离参考组 gap」的最大绝对值，共同漂移在相减时抵消。另设「最坏界」= gap ÷ 两模型极差之和，无条件下成立但极保守，只作参考。</p></div>'+
+'<div class="card"><h2>结论只有三种</h2><div class="grid g3">'+
 '<div class="kpi"><b style="color:#0d9463">STABLE</b><span>换遍已测的规则，名次没翻过，差距也够大 → 可以引用</span></div>'+
-'<div class="kpi"><b style="color:#d97706">FRAGILE</b><span>已经实测翻过（哪怕只有 2 组规则）→ 引用时必须写条件</span></div>'+
-'<div class="kpi"><b style="color:#8b5cf6">TIE</b><span>这批数据分不出先后 → 不要说谁更好</span></div>'+
-'<div class="kpi"><b style="color:#5b574d">UNDETERMINED</b><span>能区分，但既没证到稳、也没看到翻 → 不硬下结论</span></div></div>'+
-'<p class="note">TIE 不等于等效；FRAGILE 只在真有逆序时出现；STABLE 只对已测 18 组成立，不外推到没测过的数据或规则。</p></div>';
+'<div class="kpi"><b style="color:#d97706">FRAGILE</b><span>已实测翻过，或未观测到逆序但 margin ≤ 1 → 引用必须写条件</span></div>'+
+'<div class="kpi"><b style="color:#8b5cf6">TIE</b><span>这批数据分不出先后 → 不要说谁更好</span></div></div>'+
+'<p class="note">TIE 不等于等效；FRAGILE 由 verdict_reason 区分 observed_reversal（观测到逆序）与 insufficient_margin（余量不足）；STABLE 只对已测 18 组成立，不外推到没测过的数据或规则。</p></div>';
 })();
 
 document.getElementById("s-result").innerHTML=
@@ -327,7 +326,7 @@ document.getElementById("s-result").innerHTML=
 '<div class="grid g3" style="margin:14px 0">'+
 '<div class="kpi"><b style="color:#0d9463">2</b><span>STABLE：18 组内没翻过，差距够大</span></div>'+
 '<div class="kpi"><b style="color:#d97706">1</b><span>FRAGILE：实测翻转 2 组</span></div>'+
-'<div class="kpi"><b>0 / 0</b><span>TIE / UNDETERMINED</span></div></div>'+
+'<div class="kpi"><b>0</b><span>TIE</span></div></div>'+
 '<p class="note">参考组：'+MAIN.ref+'，bootstrap 2000 次，按 167 个文档/页面单元重采样。4 套本地配置按参考排名组成 3 个相邻名次对（N−1）。</p>'+pairTable(MAIN)+modelTable(MAIN)+
 '<div class="hl">ppocr-v6 与 cnocr 的差距是配对跨度的 <b>2.5 倍</b>，18 组内没翻过，判 <b>STABLE</b>；cnocr 与 easyocr 同理（1.39 倍）。easyocr / windows_ocr 差距最大（0.3307），但 Windows 对规则的反应也最大，配对跨度 0.365，P5 出现 2 组逆序，判 FRAGILE。<b>差距大不等于名次稳。</b></div>'+
 '<details class="fold"><summary>展开：历史行级层（旧三态口径，仅作对照，不与主判定混算）</summary><p class="note">参考组：'+D.line.ref+'。这一层只采样整页切分，用的是旧判据（分母为跨度之和、三态标签），只作「少采一个自变量会怎样」的对照。</p>'+pairOld(D.line)+'</details></div>'+
@@ -368,7 +367,7 @@ document.getElementById("s-process").innerHTML=
 '<tr><td><b>v1.5</b></td><td>只看一张 CER 表，看不到协议敏感性</td><td>把评分协议变成旋钮：3 切分 × 6 档 = 18 组，逐对重算</td><td>18 组产物、配对差表</td></tr>'+
 '<tr><td><b>v1.6</b></td><td>旧分母 = 两模型跨度之和，上界只有 1/(spanA+spanB)；跨度之和大于 1 时，STABLE 按定义不可达</td><td>改用配对跨度作分母，只算分差偏离参考 gap 的幅度</td><td>margin 可解释；三对标签可复算</td></tr>'+
 '<tr><td><b>v1.7</b></td><td>公开输出不可比：Docling 在 142 页简中上 0 页可用（6 页空、136 页非空但零汉字）；Tensorlake 输出约为真值 2.66 倍</td><td>新增输入审计，两套输出移出主判定，只留作案例</td><td>输入审计报告；主判定只含 4 套本地配置</td></tr>'+
-'<tr><td><b>v1.8</b></td><td>TIE 误判、阈值等号语义含糊</td><td>四态标签 + 配对差区间 + margin 严格大于 1；新增 UNDETERMINED</td><td>80 对四态构造样例、4×4 混淆矩阵全中；147 条断言</td></tr></table>'+
+'<tr><td><b>v1.8</b></td><td>TIE 误判、阈值等号语义含糊</td><td>三态标签 + 配对差区间 + margin 严格大于 1；margin ≤ 1 且未逆序归 FRAGILE（原因 insufficient_margin）</td><td>60 对三态构造样例、3×3 混淆矩阵全中；147 条断言</td></tr></table>'+
 '<div class="hl">讲解口径：不讲「做了多久」，讲「发现了什么缺陷 → 怎么改 → 用什么证据证明改对了」。</div></div>'+
 '<div class="card"><h2>过程证据（可当场核对）</h2>'+
 '<div class="grid g3">'+
@@ -380,7 +379,7 @@ document.getElementById("s-process").innerHTML=
 '<div class="kpi"><b>9</b><span>个产物的 SHA-256 与提交记录逐字节一致</span></div></div>'+
 '<p class="note"><b>独立性：</b>判据、代码、实验、文档与演示页由一人完成；4 套 OCR 均为上游调用，不称自研；上游榜单只读取公开分数并反算校验。过程记录与复算脚本随仓库提交，评委可当场抽查。</p></div>'+
 '<div class="card"><h2>验证机制：三道关，不靠「我说我跑过」</h2><div class="flow">'+
-'<div class="step"><b>① 测试</b><code>tests/run_suite.py</code>：147 条断言 / 86 项测试，覆盖协议归一化、判据四态、BOM 兼容、判据边界。</div>'+
+'<div class="step"><b>① 测试</b><code>tests/run_suite.py</code>：147 条断言 / 86 项测试，覆盖协议归一化、判据三态、BOM 兼容、判据边界。</div>'+
 '<div class="step"><b>② 产物核对</b><code>verify.py</code>：重新计算 9 个产物的 SHA-256，与提交记录比对，必须逐字节一致。</div>'+
 '<div class="step"><b>③ 数字核对</b><code>check_main_numbers.py</code>：从产物 CSV 重算主口径表 60 项数字，0 失败才允许写进材料。</div></div></div>';
 document.getElementById("s-boundary").innerHTML=
@@ -530,7 +529,7 @@ document.querySelectorAll("main table").forEach(tb=>{
    }
    const margin=ps>1e-12?gap/ps:(gap>1e-12?Infinity:0);
    let v;
-   if(margin>t)v="STABLE"; else if(flips>0)v="FRAGILE"; else v="UNDETERMINED";
+   if(margin>t)v="STABLE"; else v="FRAGILE";
    rows.push({a:a,b:b,gap:gap,ps:ps,margin:margin,flips:flips,v:v});
   }
   return rows;
@@ -540,10 +539,10 @@ document.querySelectorAll("main table").forEach(tb=>{
   const t=+document.getElementById("labT").value;
   document.getElementById("labTv").textContent=t.toFixed(2);
   const rows=calc(refIdx,t);
-  const cnt={STABLE:0,FRAGILE:0,UNDETERMINED:0}; rows.forEach(r=>cnt[r.v]++);
+  const cnt={STABLE:0,FRAGILE:0}; rows.forEach(r=>cnt[r.v]++);
   let html='<table><tr><th>名次对</th><th>gap</th><th>配对跨度</th><th>margin</th><th>翻转组</th><th>标签</th></tr>'+
    rows.map(r=>'<tr><td>'+r.a+' vs '+r.b+'</td><td class="num">'+r.gap.toFixed(4)+'</td><td class="num">'+r.ps.toFixed(4)+'</td><td class="num"><b>'+(isFinite(r.margin)?r.margin.toFixed(3):"∞")+'</b></td><td class="num">'+r.flips+'</td><td>'+tag(r.v)+'</td></tr>').join("")+'</table>';
-  html+='<div class="hl">参考组 <b>'+G[refIdx]+'</b>：'+cnt.STABLE+' 对 STABLE、'+cnt.FRAGILE+' 对 FRAGILE、'+cnt.UNDETERMINED+' 对未证到。</div>';
+  html+='<div class="hl">参考组 <b>'+G[refIdx]+'</b>：'+cnt.STABLE+' 对 STABLE、'+cnt.FRAGILE+' 对 FRAGILE。</div>';
   const mis=rows.filter(r=>r.flips>0&&r.v==="STABLE");
   if(mis.length)html+='<div class="warn">阈值低于 1：'+mis.map(r=>r.a+' / '+r.b).join("、")+' 实际已出现逆序，却被判成 STABLE。这就是 1.0 不能往下调的原因。</div>';
   if(refIdx===0&&Math.abs(t-1)<1e-9){
@@ -612,7 +611,7 @@ document.addEventListener("keydown",e=>{
 /* 打开即演示：自动填入示例并运行，让页面一进来就有结果可看 */
 document.getElementById("fill").click();
 /* 卡片标题图标 */
-const ICONS={"现场试一试":"🧪","问题：":"🎯","反例：":"⚠️","聚合数字":"🧩","方法：固定输入":"⚙️","六档归一化":"🧭","判据：":"📐","结论只有四种":"🎯","结果：三对":"🏆","宽容度曲线":"📈","真实截图复验":"📷","开发过程":"🛠️","过程证据":"📋","验证机制":"🛡️","一键复现":"⚡","边界（主动声明）":"🚧","什么时候有用":"🧭","现场验证":"🔬"};
+const ICONS={"现场试一试":"🧪","问题：":"🎯","反例：":"⚠️","聚合数字":"🧩","方法：固定输入":"⚙️","六档归一化":"🧭","判据：":"📐","结论只有三种":"🎯","结果：三对":"🏆","宽容度曲线":"📈","真实截图复验":"📷","开发过程":"🛠️","过程证据":"📋","验证机制":"🛡️","一键复现":"⚡","边界（主动声明）":"🚧","什么时候有用":"🧭","现场验证":"🔬"};
 document.querySelectorAll(".card h2").forEach(h=>{
  for(const k in ICONS){ if(h.innerText.indexOf(k)>-1){ h.innerHTML='<span style="margin-right:9px">'+ICONS[k]+'</span>'+h.innerText; break; } }
 });

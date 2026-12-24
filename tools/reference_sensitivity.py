@@ -45,10 +45,8 @@ def judge(mat, models, groups, ref):
         margin = gap / pair_span if pair_span else float("inf")
         if margin > 1:
             label = "STABLE"
-        elif flips > 0:
-            label = "FRAGILE"
         else:
-            label = "UNDETERMINED"
+            label = "FRAGILE"
         out.append({"pair": a + " / " + b, "ref": ref[1], "gap": round(gap, 6),
                     "pair_span": round(pair_span, 6),
                     "margin": round(margin, 6), "flips": flips, "label_no_ci": label})

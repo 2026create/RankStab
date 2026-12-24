@@ -5,7 +5,7 @@
     scores.csv          每个 (模型, 切分, 协议) 的语料级 CER 及 S/D/I（双口径）
     rank_matrix.csv     18 组下每个模型的名次
     stability.csv       每个模型的名次区间 / 位移 / 标准差 + 名次可信度摘要
-    verdicts.csv        ★ 相邻名次对的可信度判定（STABLE / FRAGILE / TIE / UNDETERMINED）
+    verdicts.csv        ★ 相邻名次对的可信度判定（STABLE / FRAGILE / TIE 三态）
     protocol_curve.csv  模型 x 档位 的宽容度曲线（固定分母口径）
     meta.json           运行元信息（样本数、模型数、种子、繁简后端、单调性自检）
 
@@ -531,9 +531,8 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
             return "TIE"          # 配对分差区间含 0：这批数据分不出胜负
         if _margin(a, b) > MARGIN_THRESHOLD:
             return "STABLE"       # 严格大于 1：已测协议内不翻转的充分条件成立
-        if _flips(a, b) > 0:
-            return "FRAGILE"      # 参与组里已经翻过 —— 实证下界
-        return "UNDETERMINED"     # 能区分，但稳的充分条件不成立，也没看到翻转
+        # 其余情形归入 FRAGILE：已观测到翻转，或没看到翻转但余量不足、不能称稳。
+        return "FRAGILE"
 
     def _fmt_margin(x: float):
         return "inf" if x == float("inf") else round(x, 6)
@@ -554,9 +553,7 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
         elif verdict == 'STABLE':
             reason = 'sufficient_margin'
         elif verdict == 'FRAGILE':
-            reason = 'observed_reversal'
-        else:
-            reason = 'unproven_margin'
+            reason = 'observed_reversal' if _flips(a, b) > 0 else 'insufficient_margin'
         pair_rows.append({
             "rank": i + 1,
             "model_a": a, "model_b": b,
@@ -694,7 +691,7 @@ def run(gt_dir: str, models_out: str, out_dir: str, n_boot: int = BOOTSTRAP_N,
             "tie_rule": "paired diff CI includes 0",
             "ci_level": 0.95,
             "precedence": ["TIE", "STABLE(margin>1)",
-                           "FRAGILE(observed flip)", "UNDETERMINED"],
+                           "FRAGILE(observed flip or margin<=1)"],
             "span_is_lower_bound": True,
         },
         "bootstrap_ci": {

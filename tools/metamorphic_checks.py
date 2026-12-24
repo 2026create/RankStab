@@ -74,10 +74,8 @@ def judge(mat, protos, models, ci_map):
             label = "TIE"
         elif margin > 1:
             label = "STABLE"
-        elif flips > 0:
-            label = "FRAGILE"
         else:
-            label = "UNDETERMINED"
+            label = "FRAGILE"
         pairs.append({"a": a, "b": b, "gap": round(gap, 6),
                       "pair_span": round(pair_span, 6),
                       "margin": round(margin, 6),
